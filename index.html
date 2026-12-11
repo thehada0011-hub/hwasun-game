@@ -677,12 +677,12 @@ function buildCable(){const b=L.baegasan,[ax,az]=b.w(9,-73),ay=gh(ax,az),dl=Math
  const chair=()=>{const c=new THREE.Group(),wd=M(0xb98a52);c.add(box(1.3,.12,.62,wd,0,.55,0),box(1.3,.7,.1,wd,0,1,-.3),box(.08,.5,.08,dk,-.65,.8,.02),box(.08,.5,.08,dk,.65,.8,.02),box(.08,.08,.7,dk,-.65,1.02,.05),box(.08,.08,.7,dk,.65,1.02,.05),box(1.38,.07,.07,rd,0,1.02,.4),box(.07,.6,.07,dk,-.5,.25,.38),box(.07,.6,.07,dk,.5,.25,.38),box(1.1,.07,.3,dk,0,-.05,.45),box(.1,5,.1,dk,0,3.5,-.32),box(.5,.22,.5,rd,0,6,-.32));return c};
  const ox=Math.cos(ry)*1.15,oz=-Math.sin(ry)*1.15;CB.ox=-ox;CB.oz=-oz;
  scene.add(bake(g));
- const NC=12,W=.022,src=bake(chair()),ims=[];src.traverse(o=>{if(o.isMesh){const im=new THREE.InstancedMesh(o.geometry,o.material,NC);im.frustumCulled=false;im.castShadow=true;scene.add(im);ims.push(im)}});
+ const NC=16,W=.022,src=bake(chair()),ims=[];src.traverse(o=>{if(o.isMesh){const im=new THREE.InstancedMesh(o.geometry,o.material,NC);im.frustumCulled=false;im.castShadow=true;scene.add(im);ims.push(im)}});
  const dm=new THREE.Object3D(),P={x:0,y:0,z:0,a:0},fx=Math.sin(ry),fz=Math.cos(ry);CB.u0=0;CB.W=W;CB.NC=NC;
  /* u: 0..1 올라가는 줄, 1..2 내려오는 줄. 양 끝에서는 반원으로 돌아 나온다 */
  const at=u=>{let f,lat,fw=0,a;if(u>=W&&u<=1-W){f=u;lat=1;a=0}else if(u>1-W&&u<1+W){const th=(u-(1-W))/(2*W)*Math.PI;f=1-W;lat=Math.cos(th);fw=Math.sin(th)*1.15;a=th}else if(u>=1+W&&u<=2-W){f=2-u;lat=-1;a=Math.PI}else{const v=u<W?u+2:u,th=(v-(2-W))/(2*W)*Math.PI;f=W;lat=-Math.cos(th);fw=-Math.sin(th)*1.15;a=Math.PI+th}
   P.x=lerp(ax,bx,f)+CB.ox*lat+fx*fw;P.z=lerp(az,bz,f)+CB.oz*lat+fz*fw;P.y=py(f)+.5;P.a=ry+a;return P};
- updaters.push((t,dt)=>{const C=CB,du=dt*12/C.len/2*2;C.u0=(C.u0+du)%2;
+ updaters.push((t,dt)=>{const C=CB,du=dt*6.5/C.len;C.u0=(C.u0+du)%2;
   for(let i=0;i<NC;i++){const u=(C.u0+i*2/NC)%2,q=at(u);dm.position.set(q.x,q.y,q.z);dm.rotation.set(Math.sin(t*1.7+i)*.035,q.a,0);dm.updateMatrix();ims.forEach(m=>m.setMatrixAt(i,dm.matrix))}ims.forEach(m=>m.instanceMatrix.needsUpdate=true);
   if(!C.dir)return;const up=C.dir>0;
   if(C.ci<0){/* 승강장에 곧 들어올 의자를 고른다 */const tg=up?W:1+W;let bi=0,bd=9;for(let i=0;i<NC;i++){const u=(C.u0+i*2/NC)%2,d=((tg-u)%2+2)%2;if(d<bd){bd=d;bi=i}}C.ci=bi;C.pu=(C.u0+bi*2/NC)%2}
