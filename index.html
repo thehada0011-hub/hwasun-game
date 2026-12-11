@@ -263,7 +263,7 @@ const TOM={x:-45,z:-150,h:6.9},LET={x:-152,z:-251,h:10.5};[TOM,LET].forEach(F=>{
 const onDeck=(x,z)=>{const[lx,lz]=L.seryangji.l(x,z);return Math.abs(lx)<2.55&&lz<-14.7&&lz>-23.1?L.seryangji.h+.34+(lz+15)*.04:null};
 /* 백아산: 건너편 봉우리와 골짜기 */
 const BR={z0:-13,z1:-59,w:1.7,y:L.baegasan.h+.3};
-{const a=L.baegasan,[bx,bz]=a.w(0,-71);flats.push({x:bx,z:bz,r:13,h:a.h});const[gx,gz]=a.w(0,-36);basins.push({x:gx,z:gz,r:18,floor:a.h-36,e:3});a.gorge=[gx,gz]}
+{const a=L.baegasan,[bx,bz]=a.w(0,-71);flats.push({x:bx,z:bz,r:13,h:a.h});const[gx,gz]=a.w(0,-36);basins.push({x:gx,z:gz,r:15.5,floor:a.h-36,e:3});a.gorge=[gx,gz]}
 /* ---- 강 (화순의 실제 물줄기를 본뜸: 서쪽 화순천·지석천, 동쪽 동복천) ---- */
 const RIV=[];const addRiver=(name,W,ctrl)=>{const cv=new THREE.CatmullRomCurve3(ctrl.map(c=>new THREE.Vector3(c[0],c[2],c[1])),false,'centripetal'),n=Math.ceil(cv.getLength()/6);RIV.push({name,W,pts:cv.getSpacedPoints(n).map(p=>({x:p.x,z:p.z,y:p.y}))})};
 {const jw=waters.find(w=>w.id==='jeok');
@@ -1137,7 +1137,7 @@ function buildBaegasan(){const a=L.baegasan;a.beaconH=22;site(a,(g,c)=>{const w1
  for(let i=0;i<10;i++){const an=i/10*6.283,x=Math.cos(an)*13.5,z=Math.sin(an)*13.5;if(Math.abs(x)<4)continue;g.add(rock(rr(1,2),i+9,i%2?w1:w2,x,.5,z,1,.7,1))}
  for(let i=0;i<8;i++){const an=i/8*6.283,x=Math.cos(an)*11,z=-71+Math.sin(an)*11;if(Math.abs(x)<4&&z>-71)continue;g.add(rock(rr(1,1.8),i+19,i%2?w1:w2,x,.5,z,1,.7,1))}
  /* 구름다리 */
- const Z0=BR.z0,Z1=BR.z1,Lb=Z0-Z1,dy=.3;
+ const Z0=BR.z0,Z1=BR.z1,Lb=Z0-Z1,dy=.3;[Z0,Z1].forEach(z=>{const e=z===Z0?1:-1;g.add(box(5,10,6.4,w3,0,dy-.13-5,z+e*.9),box(5.4,.5,6.8,w2,0,dy-.4,z+e*.9));for(let k=0;k<4;k++)g.add(box(3.2,.12,.68,k%2?M(0xb98a5a):M(0xa97a48),0,dy-.06,z+e*(.4+k*.8)));g.add(box(3.6,.1,1.6,w2,0,dy-.2,z+e*4.2));const rp=box(3.2,.1,1.5,M(0xa97a48),0,dy-.2,z+e*3.9);rp.rotation.x=-e*.2;g.add(rp)});
  for(let i=0;i<Math.round(Lb/.8);i++){const z=Z0-.4-i*.8;if(z<-33&&z>-39)continue;g.add(box(3.2,.12,.68,i%2?M(0xb98a5a):M(0xa97a48),0,dy-.06,z))}
  const gl=box(3.2,.1,6,new THREE.MeshStandardMaterial({color:0x9fe0f0,transparent:true,opacity:.72,roughness:.15,metalness:.1}),0,dy-.06,-36);g.add(gl);for(let k=0;k<=6;k++)g.add(box(3.2,.14,.1,steel,0,dy-.02,-33+(-k)));g.add(box(.1,.14,6,steel,0,dy-.02,-36));g.add(box(.12,.16,6,steel,-1.6,dy-.04,-36),box(.12,.16,6,steel,1.6,dy-.04,-36));
  [-1.55,1.55].forEach(x=>{g.add(box(.14,.2,Lb,steel,x,dy-.16,(Z0+Z1)/2));
