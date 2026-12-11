@@ -111,6 +111,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--red);outline-offset
     <button class="pill" id="mapBtn">지도</button>
     <button class="pill" id="bookBtn">여행 수첩 <b id="bookN">0/5</b></button>
     <button class="pill" id="timeBtn">낮</button>
+    <button class="pill" id="wxBtn">맑음</button>
     <button class="pill" id="coinBtn">엽전 <b id="coinN">100</b></button>
     <span class="where" id="where">화순 장터</span>
   </div>
@@ -320,7 +321,7 @@ const TODS=[['낮',{top:0x3b8ae0,bot:0xcfe6f2,fog:0xcfe3ee,sun:0xfff1d8,si:3,hi:
  ['노을',{top:0x4b4d9c,bot:0xf7b47c,fog:0xecb892,sun:0xff9d5c,si:2.5,hi:.8,dir:[-.82,.3,.32],near:120,far:600,mist:.35,glow:.8}],
  ['밤',{top:0x070b22,bot:0x27325e,fog:0x1b2345,sun:0x9fb6ff,si:.75,hi:.42,dir:[.35,.72,-.5],near:90,far:520,mist:.4,glow:1}],
  ['새벽',{top:0x86a9d6,bot:0xf4dcd8,fog:0xe9e2e6,sun:0xffd6c0,si:1.9,hi:1.0,dir:[.8,.32,-.4],near:55,far:430,mist:.9,glow:.45}]];
-let todI=0;const env={top:new THREE.Color(),bot:new THREE.Color(),fog:new THREE.Color(),sun:new THREE.Color(),si:3,hi:1,dir:new THREE.Vector3(),near:150,far:640,mist:.3,glow:.1};
+const WX={i:0,names:['맑음','비','바람','눈'],r:0,s:0,w:0,next:100,vx:0,vz:0};let todI=0;const env={top:new THREE.Color(),bot:new THREE.Color(),fog:new THREE.Color(),sun:new THREE.Color(),si:3,hi:1,dir:new THREE.Vector3(),near:150,far:640,mist:.3,glow:.1};
 const tC=new THREE.Color(),tV=new THREE.Vector3();
 
 /* 하늘 */
@@ -665,7 +666,7 @@ updaters.push((t,dt)=>{if(!PG.on){if(PG.g&&PG.g.visible)PG.g.visible=false;retur
  P.g.position.set(P.x,P.y+.2,P.z);P.g.rotation.set(.05,P.head,bk,'YXZ')});
 {let n=0;updaters.push(()=>{if(n++%15)return;const b=$('#pgBtn'),h=!PG.on&&!pgSpot();if(b.hidden!==h)b.hidden=h})}
 /* ---- 백아산 리프트 (하늘다리 건너편 ↔ 활공장) ---- */
-function buildCable(){const b=L.baegasan,[ax,az]=b.w(9,-73),ay=gh(ax,az),dl=Math.hypot(ax-LNCH.x,az-LNCH.z),bx=LNCH.x+(ax-LNCH.x)/dl*6.5,bz=LNCH.z+(az-LNCH.z)/dl*6.5,by=gh(bx,bz),g=new THREE.Group(),st=M(0xd9dde0),rd=M(0xc8452c),dk=M(0x33363a),ry=Math.atan2(bx-ax,bz-az);
+function buildCable(){const b=L.baegasan,[ax,az]=b.w(9,-73),ay=gh(ax,az),dl=Math.hypot(ax-LNCH.x,az-LNCH.z),bx=LNCH.x+(ax-LNCH.x)/dl*10,bz=LNCH.z+(az-LNCH.z)/dl*10,by=gh(bx,bz),g=new THREE.Group(),st=M(0xd9dde0),rd=M(0xc8452c),dk=M(0x33363a),ry=Math.atan2(bx-ax,bz-az);
  const N=28,cx=Math.cos(ry)*1.15,cz=-Math.sin(ry)*1.15,raw=[],pr=[];for(let i=0;i<=N;i++){const f=i/N,x=lerp(ax,bx,f),z=lerp(az,bz,f);raw.push(Math.max(gh(x,z),gh(x+cx,z+cz),gh(x-cx,z-cz),lerp(ay,by,f)))}
  for(let i=0;i<=N;i++){const m=Math.max(raw[Math.max(0,i-1)],raw[i],raw[Math.min(N,i+1)]);pr.push(i===0?ay:i===N?by:Math.max(by>m?m:by,Math.min(m,1e9))+1.3*Math.min(1,i/2,(N-i)/2))}
  for(let k=0;k<2;k++)for(let i=1;i<N;i++)pr[i]=Math.max(pr[i],(pr[i-1]+pr[i+1])/2);
@@ -690,6 +691,27 @@ function buildCable(){const b=L.baegasan,[ax,az]=b.w(9,-73),ay=gh(ax,az),dl=Math
   if(!C.on){const d=((tg-u)%2+2)%2;if(d>1.5||d<du){C.on=true;sfx(520,.2,'sine',.1,1.1);toast(up?'리프트가 활공장으로 올라가요. 화면을 끌어 둘러보세요':'리프트가 백아산으로 내려가요',3200)}else return}
   const pr0=((u-tg)%2+2)%2;if(pr0>=en-tg&&pr0<1.9){C.dir=0;C.on=false;C.ci=-1;const ex=up?C.bx:C.ax,ez=up?C.bz:C.az,k=up?3.6:-3.6;pl.x=ex+fx*k;pl.z=ez+fz*k;pl.y=groundY(pl.x,pl.z);pl.head=up?C.ry:C.ry+Math.PI;chime();toast(up?'패러글라이딩 활공장에 도착했어요':'백아산에 내려왔어요',2600);return}
   const q=at(u);C.y=q.y;C.k=up?u:2-u;pl.x=q.x;pl.z=q.z;pl.y=q.y;pl.speed=0;pl.tx=null;pl.head=q.a;me.root.position.set(q.x,q.y-.13,q.z);me.root.rotation.set(0,q.a,0);me.body.position.set(0,0,0);me.body.rotation.x=-.06;me.legs.forEach((l,i)=>{l.position.set((i?1:-1)*.2,.74,0);l.rotation.set(-1.25+Math.sin(t*1.3+i*2)*.12,0,0)});me.arms.forEach((a,i)=>{a.position.set((i?1:-1)*.52,1.52,0);a.rotation.set(-.75,0,(i?-1:1)*.1)})})}
+/* ---- 날씨: 맑음 · 비 · 바람 · 눈 (저절로 바뀌고, 위 버튼으로도 바꿀 수 있다) ---- */
+function setWx(i,manual){WX.i=i;$('#wxBtn').textContent=WX.names[i];WX.next=manual?300:110+Math.random()*130;toast(['날이 갰어요. 맑은 하늘이에요','비가 내리기 시작해요','바람이 세게 불어요. 낙엽이 날려요','눈이 내려요. 화순이 하얗게 변해요'][i],2800)}
+function buildWeather(){const NR=MOBILE?1100:2200,NS=MOBILE?900:1700,NL=260,NW=110,R=22,mod=(v,m)=>((v%m)+m)%m;
+ const dot=(col,soft)=>{const c=document.createElement('canvas');c.width=c.height=32;const g=c.getContext('2d');if(soft){const gr=g.createRadialGradient(16,16,1,16,16,15);gr.addColorStop(0,'#fff');gr.addColorStop(.6,'rgba(255,255,255,.75)');gr.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=gr;g.fillRect(0,0,32,32)}else{g.fillStyle=col;g.beginPath();g.ellipse(16,16,13,7,.6,0,7);g.fill()}return new THREE.CanvasTexture(c)};
+ const seed=(n,h0,h1)=>{const a=new Float32Array(n*3);for(let i=0;i<n;i++){a[i*3]=(Math.random()*2-1)*R;a[i*3+1]=h0+Math.random()*(h1-h0);a[i*3+2]=(Math.random()*2-1)*R}return a};
+ const rp=seed(NR,-10,26),rg=new THREE.BufferGeometry(),rv=new Float32Array(NR*6);rg.setAttribute('position',new THREE.BufferAttribute(rv,3));const rain=new THREE.LineSegments(rg,new THREE.LineBasicMaterial({color:0xd6e6f2,transparent:true,opacity:.62,depthWrite:false}));
+ const sp=seed(NS,-8,24),sg=new THREE.BufferGeometry();sg.setAttribute('position',new THREE.BufferAttribute(sp,3));const snow=new THREE.Points(sg,new THREE.PointsMaterial({map:dot('',1),size:.6,color:0xffffff,transparent:true,opacity:.95,depthWrite:false}));
+ const lp=seed(NL,-5,14),lg=new THREE.BufferGeometry();lg.setAttribute('position',new THREE.BufferAttribute(lp,3));const leaf=new THREE.Points(lg,new THREE.PointsMaterial({map:dot('#d99a3a',0),size:.75,transparent:true,depthWrite:false,alphaTest:.05}));
+ const wp=seed(NW,-3,16),wg=new THREE.BufferGeometry(),wv=new Float32Array(NW*6);wg.setAttribute('position',new THREE.BufferAttribute(wv,3));const gust=new THREE.LineSegments(wg,new THREE.LineBasicMaterial({color:0xffffff,transparent:true,opacity:.32,depthWrite:false}));
+ [rain,snow,leaf,gust].forEach(o=>{o.frustumCulled=false;o.visible=false;o.renderOrder=5;scene.add(o)});
+ $('#wxBtn').onclick=()=>setWx((WX.i+1)%4,true);
+ let NZ=null;const noise=()=>{if(NZ||!AC)return;try{const b=AC.createBuffer(1,AC.sampleRate*2,AC.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;const src=AC.createBufferSource();src.buffer=b;src.loop=true;const f1=AC.createBiquadFilter(),g1=AC.createGain(),f2=AC.createBiquadFilter(),g2=AC.createGain();f1.type='highpass';f1.frequency.value=2200;f2.type='lowpass';f2.frequency.value=380;g1.gain.value=g2.gain.value=0;src.connect(f1).connect(g1).connect(AC.destination);src.connect(f2).connect(g2).connect(AC.destination);src.start();NZ={g1,g2,f2}}catch(e){NZ={}}};
+ const wrap=(a,i,c,h0,h1)=>{a[i]=c.x+mod(a[i]-c.x+R,2*R)-R;a[i+2]=c.z+mod(a[i+2]-c.z+R,2*R)-R;a[i+1]=c.y+h0+mod(a[i+1]-c.y-h0,h1-h0)};
+ updaters.push((t,dt)=>{if(started&&!sheet.classList.contains('on')){WX.next-=dt;if(WX.next<=0){let n=WX.i;const r=Math.random();if(WX.i!==0&&r<.5)n=0;else while(n===WX.i)n=1+Math.floor(Math.random()*3);setWx(n)}}
+  const k=Math.min(1,dt*.45);WX.r=lerp(WX.r,WX.i===1?1:0,k);WX.w=lerp(WX.w,WX.i===2?1:0,k);WX.s=lerp(WX.s,WX.i===3?1:0,k);
+  const gu=.75+.25*Math.sin(t*.6)+.2*Math.sin(t*1.9+1),ws=(.5+WX.w*9+WX.r*2.2+WX.s*1.2)*gu;WX.vx=ws*.92;WX.vz=ws*.39;const c=camera.position,out=!IN.on;
+  rain.visible=out&&WX.r>.03;if(rain.visible){const n=Math.floor(NR*WX.r),vy=-36;for(let i=0;i<n;i++){const j=i*3;rp[j]+=WX.vx*dt;rp[j+2]+=WX.vz*dt;rp[j+1]+=vy*dt;wrap(rp,j,c,-10,26);const q=i*6;rv[q]=rp[j];rv[q+1]=rp[j+1];rv[q+2]=rp[j+2];rv[q+3]=rp[j]-WX.vx*.03;rv[q+4]=rp[j+1]+1.7;rv[q+5]=rp[j+2]-WX.vz*.03}rg.setDrawRange(0,n*2);rg.attributes.position.needsUpdate=true}
+  snow.visible=out&&WX.s>.03;if(snow.visible){const n=Math.floor(NS*WX.s);for(let i=0;i<n;i++){const j=i*3;sp[j]+=(WX.vx+Math.sin(t*1.3+i)*.9)*dt;sp[j+2]+=(WX.vz+Math.cos(t*1.1+i*1.7)*.9)*dt;sp[j+1]-=(1.9+(i%5)*.25)*dt;wrap(sp,j,c,-8,24)}sg.setDrawRange(0,n);sg.attributes.position.needsUpdate=true}
+  leaf.visible=gust.visible=out&&WX.w>.03;if(leaf.visible){const n=Math.floor(NL*WX.w);for(let i=0;i<n;i++){const j=i*3;lp[j]+=WX.vx*1.5*dt;lp[j+2]+=WX.vz*1.5*dt;lp[j+1]+=Math.sin(t*2.4+i)*2.2*dt-.25*dt;wrap(lp,j,c,-5,14)}lg.setDrawRange(0,n);lg.attributes.position.needsUpdate=true;
+   const m=Math.floor(NW*WX.w);for(let i=0;i<m;i++){const j=i*3;wp[j]+=WX.vx*4*dt;wp[j+2]+=WX.vz*4*dt;wrap(wp,j,c,-3,16);const q=i*6,L=.28;wv[q]=wp[j];wv[q+1]=wp[j+1];wv[q+2]=wp[j+2];wv[q+3]=wp[j]-WX.vx*L;wv[q+4]=wp[j+1]+Math.sin(t+i)*.15;wv[q+5]=wp[j+2]-WX.vz*L}wg.setDrawRange(0,m*2);wg.attributes.position.needsUpdate=true}
+  if(started&&AC&&(WX.r>.03||WX.w>.03||NZ))noise();if(NZ&&NZ.g1){const mu=out?1:.25;NZ.g1.gain.value=WX.r*.05*mu;NZ.g2.gain.value=(WX.w*.11+WX.r*.02+WX.s*.015)*gu*mu;NZ.f2.frequency.value=260+gu*260}})}
 function cableGo(dir){if(CB.on||CB.dir||tour||PG.on)return;if(pl.riding)setRide(false);SIT.on=false;if(FS.on)fishEnd();pl.tx=null;CB.ci=-1;CB.dir=dir;sfx(330,.3,'sine',.1,1.2);toast('다가오는 의자에 올라타요',1600)}
 function sitToggle(){if(SIT.on){SIT.on=false;$('#sitBtn').textContent='앉기';return}if(tour||SLED.on)return;if(pl.riding)setRide(false);sit({x:pl.x,z:pl.z,ry:pl.head,ground:1})}
 function sit(b){if(tour||SLED.on||(IN.on&&!b.ground))return;$('#sitBtn').textContent='일어나기';if(pl.riding)setRide(false);pl.tx=null;joy.x=joy.y=0;SIT.on=true;SIT.b=b;pl.x=b.x;pl.z=b.z;pl.head=b.ry;pl.speed=0;sfx(440,.18,'triangle',.1,.9);toast(SIT.told++?'잠깐 쉬어 가요':'의자에 앉았어요. 움직이면 일어나요',2400)}
@@ -754,7 +776,7 @@ function treeGeos(){const mk=f=>{const g=new THREE.Group();f(g);return flatGeo(g
   persim:mk(g=>{g.add(cyl(.18,.3,2.6,T,0,1.3,0,6));const l=M(SEASON==='winter'?0x8a7a4a:0x6f9a3a,true),o=M(0xf07a1a,true);blob(g,1.5,0,3.6,0,7,l);blob(g,1.0,1.0,3.1,.2,1,l);for(let i=0;i<9;i++){const a=i*2.4;g.add(sph(.2,o,Math.cos(a)*1.45,3.1+(i%3)*.55,Math.sin(a)*1.45,6,5))}}),
   peach:mk(g=>{g.add(cyl(.14,.24,1.5,T,0,.75,0,6));const l=M(0x6fa84a,true),o=M(0xf6a8a0,true);blob(g,1.25,0,2.3,0,12,l);for(let i=0;i<7;i++){const a=i*2.4;g.add(sph(.2,o,Math.cos(a)*1.15,2.0+(i%3)*.4,Math.sin(a)*1.15,6,5))}})}}
 function scatter(){
- const G=treeGeos(),free=(x,z,pad)=>{for(const f of flats)if(Math.hypot(x-f.x,z-f.z)<f.r+pad)return false;for(const b of basins)if(wd(b,x,z)<b.r+7)return false;const r=rivD(x,z);if(r.d<r.W+5)return false;if(Math.abs(x-PADDY.x)<20&&Math.abs(z-PADDY.z)<19)return false;if(Math.hypot(x-TW.x,z-TW.z)<10)return false;if(Math.abs(x-BLUE.x)<17&&z>BLUE.z-19&&z<BLUE.z+24)return false;if(Math.hypot(x-PEACH.x,z-PEACH.z)<7)return false;{const[u,v]=slUV(x,z);if(u>-30&&u<SL.len+14&&Math.abs(v)<24)return false}return true};
+ const G=treeGeos(),free=(x,z,pad)=>{for(const f of flats)if(Math.hypot(x-f.x,z-f.z)<f.r+pad)return false;for(const b of basins)if(wd(b,x,z)<b.r+7)return false;const r=rivD(x,z);if(r.d<r.W+5)return false;if(Math.abs(x-PADDY.x)<20&&Math.abs(z-PADDY.z)<19)return false;if(Math.hypot(x-TW.x,z-TW.z)<10)return false;if(Math.hypot(x-LNCH.x,z-LNCH.z)<15)return false;if(Math.abs(x-BLUE.x)<17&&z>BLUE.z-19&&z<BLUE.z+24)return false;if(Math.hypot(x-PEACH.x,z-PEACH.z)<7)return false;{const[u,v]=slUV(x,z);if(u>-30&&u<SL.len+14&&Math.abs(v)<24)return false}return true};
  const bins={};const put=(kind,x,z,s,tint)=>{const key=kind+'|'+Math.floor((x+500)/250)+'|'+Math.floor((z+500)/250);(bins[key]=bins[key]||[]).push([x,z,s,tint])};
  const pal=SP.leaf.map(c=>new THREE.Color(c)),pine=new THREE.Color(0x2f6a3f),white=new THREE.Color(0xffffff);
  let n=0,guard=0;while(n<1050&&guard++<20000){const x=rr(-470,470),z=rr(-470,470),R=Math.hypot(x,z);if(R>475||!free(x,z,5))continue;const d=pathD(x,z);if(d<7)continue;
@@ -1305,13 +1327,13 @@ function openLandmark(a){if(pl.riding)setRide(false);const got=st.stamps[a.id];
  openSheet(`<div class="ph"><div style="flex:1"><h2>${esc(a.name)}</h2><p>${esc(a.tag)}</p></div><button class="x" data-close aria-label="닫기">×</button></div>
  <p class="desc">${esc(a.story)}</p><div id="qz">${got?stamp(got)+'<p class="small" style="text-align:center">이미 도장을 받은 곳이에요</p>':`<div class="quiz"><b>도장 퀴즈 · ${esc(a.quiz.q)}</b>${a.quiz.opts.map((o,i)=>`<button data-q="${i}">${esc(o)}</button>`).join('')}<p class="hint" id="hint"></p></div>`}</div>`);
  if(!got)panel.querySelector('.quiz').onclick=e=>{const b=e.target.closest('[data-q]');if(!b)return;if(+b.dataset.q===a.quiz.a){b.classList.add('ok');const d=new Date(),ds=`${d.getFullYear()}.${d.getMonth()+1}.${d.getDate()}`;st.stamps[a.id]=ds;st.coin+=50;save();toast('도장 선물로 엽전 50냥을 받았어요',2600);chime();refreshBeacons();
-   setTimeout(()=>{const n=Object.keys(st.stamps).length,all=n>=LM.length;$('#qz').innerHTML=stamp(ds)+`<p class="desc" style="text-align:center">${all?'화순 명소 다섯 곳을 모두 돌았어요!':`도장 ${n}개째예요. 남은 곳은 ${LM.length-n}곳`}</p><button class="big" id="bk">여행 수첩 보기</button>`;$('#bk').onclick=openBook},450)}
+   setTimeout(()=>{const n=Object.keys(st.stamps).length,all=n>=LM.length;$('#qz').innerHTML=stamp(ds)+`<p class="desc" style="text-align:center">${all?'화순 완주! 백아산 하늘다리 옆 패러글라이딩으로 가세요~':`도장 ${n}개째예요. 남은 곳은 ${LM.length-n}곳`}</p><button class="big" id="bk">여행 수첩 보기</button>`;$('#bk').onclick=openBook},450)}
   else{b.classList.remove('no');void b.offsetWidth;b.classList.add('no');$('#hint').textContent='다시 생각해 봐요. '+a.quiz.hint;sfx(180,.18,'square',.08,.8)}}}
 function openBook(){const n=Object.keys(st.stamps).length;
  openSheet(`<div class="ph"><div style="flex:1"><h2>화순 여행 수첩</h2><p>명소에서 퀴즈를 풀면 도장을 찍어 줘요 · ${n}/${LM.length}</p></div><button class="x" data-close aria-label="닫기">×</button></div>
  <div class="book">${LM.map(a=>st.stamps[a.id]?`<button class="slot ok" data-go="${a.id}"><div>${esc(a.name)}<small>${esc(st.stamps[a.id])}</small></div></button>`:`<button class="slot" data-go="${a.id}"><div>${esc(a.name)}<small>아직</small></div></button>`).join('')}</div>
- ${n>=LM.length?'<div class="done">화순 완주!<br>명소 다섯 곳을 모두 다녀왔어요</div><p class="small">다음 군이 열리면 이 수첩에 새 쪽이 생겨요.</p>':'<p class="small">도장 칸을 누르면 그 명소 앞으로 바로 가요. 자전거를 타고 길을 따라가도 좋아요.</p>'}`);
- panel.querySelector('.book').onclick=e=>{const b=e.target.closest('[data-go]');if(b){closeSheet();goTo(b.dataset.go)}}}
+ ${n>=LM.length?'<div class="done">화순 완주!<br>명소 다섯 곳을 모두 다녀왔어요</div><p class="desc" style="text-align:center;font-weight:700">백아산 하늘다리 옆 패러글라이딩으로 가세요~</p><button class="big" id="bkPg">패러글라이딩 활공장으로 가기</button>':'<p class="small">도장 칸을 누르면 그 명소 앞으로 바로 가요. 자전거를 타고 길을 따라가도 좋아요.</p>'}`);
+ panel.querySelector('.book').onclick=e=>{const b=e.target.closest('[data-go]');if(b){closeSheet();goTo(b.dataset.go)}};{const g=panel.querySelector('#bkPg');if(g)g.onclick=()=>{closeSheet();goTo('pg')}}}
 function goTo(id){if(tour)return;if(IN.on)clearShop();SLED.on=false;TW.on=false;if(id==='peach'){warp(PEACH.x-6,PEACH.z-8,.6,()=>toast('복숭아 농장'));return}if(id==='blue'){warp(BLUE.x,BLUE.z+26,Math.PI,()=>toast('블루베리 농장'));return}if(id==='tomato'||id==='lettuce'){const F=id==='tomato'?TOM:LET;warp(F.x+F.dx*21,F.z+F.dz*21,F.ry+Math.PI,()=>toast(id==='tomato'?'토마토 농장':'흑하랑 상추 농장'));return}if(id==='resort'){warp(RES.x+RES.dx*30,RES.z+RES.dz*30,RES.ry+Math.PI,()=>toast('화순 리조트'));return}if(id==='pg'){warp(LNCH.x,LNCH.z,Math.atan2(-LNCH.x,-LNCH.z),()=>toast('패러글라이딩 활공장'));return}if(id==='land'){warp(LAND.x+6,LAND.z+9,Math.PI,()=>toast('패러글라이딩 착륙장'));return}if(id==='tower'){warp(TW.x,TW.z+8,Math.PI,()=>toast('화순 전망대'));return}if(id==='sled'){const[x,z]=slXZ(-15,-6);warp(x,z,Math.atan2(SL.dx,SL.dz),()=>toast('화순 눈썰매장'));return}if(id==='paddy'){warp(PADDY.x+21,PADDY.z,-Math.PI/2,()=>toast('화순 들녘'));return}if(id==='market'){warp(0,46,Math.PI,()=>toast('화순 장터'));return}if(id==='gun'){warp(0,118,0,()=>toast('화순군청'));return}const a=L[id],[x,z]=a.w(0,a.r-7);warp(x,z,a.rot+Math.PI,()=>toast(a.name+'에 도착했어요'))}
 function openMap(){const S=x=>(x/4.6).toFixed(1);
  const paths=PATHS.map(p=>`<polyline points="${p.filter((_,i)=>i%4===0||i===p.length-1).map(q=>S(q.x)+','+S(q.z)).join(' ')}" fill="none" stroke="#f3e2b4" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>`).join('');
@@ -1335,6 +1357,7 @@ const refreshBeacons=()=>LM.forEach(a=>{a.beacon.material.color.set(st.stamps[a.
 let started=false,area='';
 function applyEnv(k){const T=TODS[todI][1];env.top.lerp(tC.set(T.top),k);env.bot.lerp(tC.set(T.bot),k);env.fog.lerp(tC.set(T.fog),k);env.sun.lerp(tC.set(T.sun),k);env.si=lerp(env.si,T.si,k);env.hi=lerp(env.hi,T.hi,k);env.dir.lerp(tV.set(...T.dir).normalize(),k).normalize();env.near=lerp(env.near,T.near,k);env.far=lerp(env.far,T.far,k);env.mist=lerp(env.mist,T.mist,k);env.glow=lerp(env.glow,T.glow,k);
  skyU.top.value.copy(env.top);skyU.bot.value.copy(env.bot);skyU.sunDir.value.copy(env.dir);skyU.sunCol.value.copy(env.sun);scene.fog.color.copy(env.fog);scene.fog.near=env.near;scene.fog.far=env.far;sun.color.copy(env.sun);sun.intensity=env.si;hemi.intensity=env.hi;hemi.color.copy(env.bot).lerp(tC.set(0xffffff),.5);
+ {const o=Math.max(WX.r,WX.s*.85,WX.w*.25);if(o>.01){const b=.25+.75*clamp(env.si/3,0,1);if(WX.s>WX.r)tC.setRGB(.8*b,.83*b,.87*b,THREE.SRGBColorSpace);else tC.setRGB(.42*b,.47*b,.53*b,THREE.SRGBColorSpace);skyU.top.value.lerp(tC,o*.85);skyU.bot.value.lerp(tC,o*.7);scene.fog.color.lerp(tC,o*.8);scene.fog.near=env.near*(1-.6*o);scene.fog.far=env.far*(1-.5*o);sun.intensity=env.si*(1-.65*o);hemi.intensity=env.hi*(1-.3*Math.max(WX.r,WX.w*.2))}}
  for(const m of waterMats){m.uniforms.skyC.value.copy(env.bot).lerp(env.top,.35);m.uniforms.sunDir.value.copy(env.dir);m.uniforms.sunCol.value.copy(env.sun)}}
 function resize(){const w=app.clientWidth,h=app.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.fov=w<h?66:54;camera.updateProjectionMatrix()}
 function setQ(q){Q=q;WALK.forEach((r,i)=>r.visible=q>0||i%2===0);renderer.setPixelRatio(Math.min(devicePixelRatio||1,PR[Math.max(0,q)]));if(q<0){renderer.shadowMap.enabled=false;sun.castShadow=false}resize()}
@@ -1379,14 +1402,14 @@ function frame(now){requestAnimationFrame(frame);const dt=Math.min(.05,(now-last
  renderer.render(scene,camera)}
 
 fontOK.then(()=>{
- terrain=buildTerrain();buildPaths();buildRivers();buildPaddy();buildSled();buildBoardwalk();buildTower();buildMarket();buildVillage();buildJeokbyeok();buildUnjusa();buildGoindol();buildSeryangji();buildBaegasan();buildFarms();buildBungee();buildLanding();buildCable();buildResort();buildSledKids();buildBus();scatter();buildAnimals();window.__dbg_b=buildBenches();window.__dbg_l=buildLamps();refreshBeacons();
+ terrain=buildTerrain();buildPaths();buildRivers();buildPaddy();buildSled();buildBoardwalk();buildTower();buildMarket();buildVillage();buildJeokbyeok();buildUnjusa();buildGoindol();buildSeryangji();buildBaegasan();buildFarms();buildBungee();buildLanding();buildCable();buildResort();buildSledKids();buildWeather();buildBus();scatter();buildAnimals();window.__dbg_b=buildBenches();window.__dbg_l=buildLamps();refreshBeacons();
  applyEnv(1);new ResizeObserver(resize).observe(app);resize();
  pl.y=groundY(pl.x,pl.z);me.root.position.set(pl.x,pl.y,pl.z);
  if(st.bike){$('#ride').hidden=false;bike.g.visible=true;bike.g.position.set(8.5,0,50.5);bike.g.rotation.set(0,2.4,parkTilt());$('#ride').textContent=veh.name+' 타기'}
  window.__ok=true;requestAnimationFrame(t=>{last=t;frame(t);$('#loading').classList.add('off')});
  $('#introGo').onclick=()=>{started=true;$('#intro').classList.add('off');['#hud','#joy','#side','#tip'].forEach(s=>$(s).hidden=false);camYaw=Math.PI;updateCam(1,true);sfx(523,.3,'triangle',.14);setTimeout(()=>$('#tip').style.opacity=0,7000);
   if(!st.seen){st.seen=true;save();setTimeout(()=>toast('문 옆 대여소에서 탈것을 골라 보세요',3200),1200)}};
- window.__dbg={CB,cableGo,LNCH,LAND,LM,PG,pgStart,pgSpot,openBoat,BOAT,RES,openResort,BJ,bungee,me,FS,fishStart,fishPress,fishEnd,fishSpot,SAYS,get ANIM(){return ANIM},brY,surfY,towerGo,TW,wave,sitToggle,sit,SIT,get benches(){return window.__dbg_b},PATHS,blocked,groundY,startSled,SLED,SL,slXZ,MOBILE,BRG,RIV,PADDY,gh,pathD,rivD,openWish,env,openTree,enterShop,leaveShop,openItem,openBag,IN,COUNTY,startTour,openBus,get tour(){return tour},pickVeh,pl,goTo,setRide,rentBike,L,openStall,openLandmark,openBook,openMap,renderer,st,setT:i=>{todI=i},cam:(y,p)=>{camYaw=y;if(p!=null)camPitch=p;dragT=99}};
+ window.__dbg={get sun(){return sun},get hemi(){return hemi},scene,WX,setWx,CB,cableGo,LNCH,LAND,LM,PG,pgStart,pgSpot,openBoat,BOAT,RES,openResort,BJ,bungee,me,FS,fishStart,fishPress,fishEnd,fishSpot,SAYS,get ANIM(){return ANIM},brY,surfY,towerGo,TW,wave,sitToggle,sit,SIT,get benches(){return window.__dbg_b},PATHS,blocked,groundY,startSled,SLED,SL,slXZ,MOBILE,BRG,RIV,PADDY,gh,pathD,rivD,openWish,env,openTree,enterShop,leaveShop,openItem,openBag,IN,COUNTY,startTour,openBus,get tour(){return tour},pickVeh,pl,goTo,setRide,rentBike,L,openStall,openLandmark,openBook,openMap,renderer,st,setT:i=>{todI=i},cam:(y,p)=>{camYaw=y;if(p!=null)camPitch=p;dragT=99}};
 }).catch(e=>{console.error(e);$('#loading').textContent='마을을 짓다가 문제가 생겼어요. 새로고침해 주세요'});
 </script>
 </body>
