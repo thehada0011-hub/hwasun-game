@@ -1246,12 +1246,12 @@ function buildUnjusa(){const a=L.unjusa;a.beaconH=18;site(a,(g,c)=>{const stn=M(
   const r=mesh(rough(new THREE.CylinderGeometry(1.5,4.1,1.5,4,1),.07,1,3),stn2,0,5,0);r.rotation.y=Math.PI/4;r.scale.z=.82;s.add(r,box(3.2,.34,.5,stn,0,5.9,0));[-1,1].forEach(k=>s.add(box(.3,.5,.5,stn3,k*1.6,6,0)));s.position.set(-2,0,-9);g.add(s);c.col(-2,-9,3.4);
   buddha(-2,-8.1,2.3,0,true,{y:.9,nocol:1,lean:0});buddha(-2,-9.9,2.3,Math.PI,true,{y:.9,nocol:1,lean:0})}
  /* ---- 바위 벼랑에 기대선 불상 무리 ---- */
- {g.add(rock(6.5,11,rk,-30.6,2.4,1,1,1,.9),rock(4.6,12,rk2,-29.4,1.6,-8,1,.9,.85),rock(4,13,rk,-28.8,1.4,9,1,.8,.9),slab(7,.7,3.6,5,rk2,-25.6,5.6,1));c.col(-30.6,1,6);c.col(-29.4,-8,4);c.col(-28.8,9,3.6);
-  buddha(-22.6,1,4.4,Math.PI/2,true,{halo:1});[[-22.4,5.2,3.3],[-22.2,-3,3.6],[-22.6,8.2,2.4],[-22.4,-6,2.7],[-22.8,10.6,1.9],[-22.9,-8.4,2]].forEach(([x,z,h],i)=>buddha(x,z,h,Math.PI/2+(i%2?.1:-.1)))}
- {g.add(rock(5.4,21,rk2,29.2,2,3,.9,1,1),rock(3.8,22,rk,28,1.4,-5,.9,.85,1),slab(6,.6,3.4,8,rk,24.8,5,2.5));c.col(29.2,3,5);c.col(28,-5,3.4);
-  buddha(22.2,2.6,3.8,-Math.PI/2,true,{gwang:1});[[22,6.4,2.8],[22.3,-1,3],[22.2,-4,2.2],[22.6,9,2]].forEach(([x,z,h],i)=>buddha(x,z,h,-Math.PI/2+(i%2?.12:-.1)))}
+ {g.add(rock(6.5,11,rk,-30.6,2.4,-8,1,1,.9),rock(3.4,12,rk2,-31.6,1.2,-14.6,1,.9,.85),slab(7,.7,3.6,5,rk2,-25.6,5.6,-8));c.col(-30.6,-8,6);c.col(-31.6,-14.6,3);
+  buddha(-22.6,-8,4.4,Math.PI/2,true,{halo:1});[[-22.4,-4.6,3.3],[-22.2,-11.2,3.6],[-22.8,-2,2.4],[-23.6,-13.4,2.4],[-23.4,-.2,1.9]].forEach(([x,z,h],i)=>buddha(x,z,h,Math.PI/2+(i%2?.1:-.1)))}
+ {g.add(rock(5.4,21,rk2,29.2,2,-6.5,.9,1,1),rock(3.8,22,rk,28,1.4,-14.5,.9,.85,1),slab(6,.6,3.4,8,rk,24.8,5,-7));c.col(29.2,-6.5,5);c.col(28,-14.5,3.4);
+  buddha(22.2,-6.9,3.8,-Math.PI/2,true,{gwang:1});[[22,-3.1,2.8],[22.3,-10.5,3],[22.2,-13.5,2.2],[22.8,-.6,2]].forEach(([x,z,h],i)=>buddha(x,z,h,-Math.PI/2+(i%2?.12:-.1)))}
  {g.add(rock(3.4,31,rk,-11,1.3,25.5,1.2,.8,.8));c.col(-11,25.5,3);[[-12.6,22.6,2.1],[-10.6,22.4,2.6],[-8.8,22.9,1.7]].forEach(([x,z,h],i)=>buddha(x,z,h,.1-i*.12,i===1))}
- buddha(15,20,1.9,-.5,true);buddha(-4,-22.6,1.6,.2);buddha(18,-9,2.2,-1.2);buddha(-16.5,-23.6,2,.9,true);
+ buddha(15,20,1.9,-.5,true);buddha(-4,-22.6,1.6,.2);buddha(18.4,14,2.2,-1.2);buddha(-16.5,-23.6,2,.9,true);
  /* 마애여래좌상: 대웅전 뒤 벼랑에 새긴 부처 */
  {const m=new THREE.Group();m.add(rock(6,41,rk2,0,3,-4.7,1.3,1.1,.6),slab(7,7.4,.8,9,rk,0,3.7,-.3));const r=1,y=5;const hd=cyl(r,r,.2,stn3,0,y,.16,14);hd.rotation.x=Math.PI/2;hd.scale.y=1;m.add(hd);face(m,r,y,.3);const hl=cyl(1.9,1.9,.1,stn2,0,y,.1,16);hl.rotation.x=Math.PI/2;m.add(hl,box(3.4,2.6,.16,stn3,0,2.9,.14),box(4.6,.9,.16,stn3,0,1.2,.14));[-1,1].forEach(s=>{const v=box(2.2,.06,.04,ln,s*.7,3.3,.24);v.rotation.z=s*.7;m.add(v)});m.add(box(2.6,.06,.04,ln,0,2.2,.24),box(4,.06,.04,ln,0,1.4,.24));m.position.set(32,c.gy(32,-37)-.3,-37);m.rotation.y=-1.7;g.add(m);c.col(33.5,-37,5)}
  /* ---- 대웅전 마당: 석축, 돌계단, 석등, 지장전, 범종각 ---- */
@@ -1286,7 +1286,7 @@ function buildUnjusa(){const a=L.unjusa;a.beaconH=18;site(a,(g,c)=>{const stn=M(
   wa:{t:'와불',b:'전남 유형문화유산',s:'나란히 누운 두 부처님',p:['길이 12m, 너비 10m의 너른 바위에 두 부처님이 나란히 새겨져 있어요. 정식 이름은 와형 석조여래불이에요.','하룻밤 사이에 천불천탑을 세우려다 새벽닭이 울어 이 부처님을 일으켜 세우지 못했다는 전설이 있어요. 와불이 일어나는 날 새로운 세상이 열린다고 해요.']}};
  const mark=(k,x,z,ry=0,sub)=>{const o=INFO[k],y=c.gy(x,z),sg=signPlane([[o.t,o.t.length>6?62:84,'#fff6e4'],[sub||o.s,34,'#ffe2a8']],2.5,1),pb=new THREE.Group();pb.add(cyl(.09,.1,2,M(0x6b4a2b),0,1,0,6));sg.position.set(0,2,.08);pb.add(sg);pb.position.set(x,y,z);pb.rotation.y=ry;g.add(pb);
   const[X,Z]=a.w(x+Math.sin(ry)*1.7,z+Math.cos(ry)*1.7);addSpot({x:X,z:Z,r:2.4,label:o.t+' 이야기',fn:()=>openInfo(o),color:0xe6d6a8})};
- mark('gu',2.6,13.6,1.2);mark('gam',2.6,-8.2,1.3);mark('won',-6.4,-17.6,.9);mark('gwang',19.2,-.6,-1.2);mark('bal',10.4,-37.4,.5);
+ mark('gu',2.6,13.6,1.2);mark('gam',2.6,-8.2,1.3);mark('won',-6.4,-17.6,.9);mark('gwang',18.6,-10.4,-1.3);mark('bal',10.4,-37.4,.5);
  /* 대웅전 뒤 동쪽: 발형다층석탑 */
  pagoda(4,14,-39.5,1.05,'bowl',0,c.gy(14,-39.5));
  mark('ma',26.6,-34.4,-1.9);
@@ -1325,7 +1325,20 @@ function buildUnjusa(){const a=L.unjusa;a.beaconH=18;site(a,(g,c)=>{const stn=M(
     P.position.set(x,y,z);P.rotation.y=ry;g.add(P);c.col(x-ux*sl/4,z-uz*sl/4,.75);c.col(x+ux*sl/4,z+uz*sl/4,.75)}}};
   wall([[-4.2,26.8],[-7,29.6],[-15,29.6],[-23,25.2]]);wall([[4.2,26.8],[7,29.6],[15,29.6],[23,25.2]]);
   wall([[-13.8,-21.6],[-13.8,-36.6],[13.8,-36.6],[13.8,-21.6]],1.6);
-  wall([[-21.3,-13],[-30.3,-17]],1.2);wall([[17.6,-20],[23.6,-28.4]],1.2)}
+  wall([[-25,-15],[-30.6,-17.4]],1.2);wall([[17.6,-20],[23.6,-28.4]],1.2);
+  /* 둘레 담 한 바퀴: 일주문 옆 담에서 이어져 대웅전 마당 담까지. 동문·서문과 산길 쪽문은 비워 둠 */
+  {const R=34.2,D=Math.PI/180,arc=(t0,t1)=>{const n=Math.max(1,Math.round(Math.abs(t1-t0)/4)),p=[];for(let k=0;k<=n;k++){const t=(t0+(t1-t0)*k/n)*D;p.push([R*Math.sin(t),R*Math.cos(t)])}return p};
+   [[42.4,73.4],[86.6,138.6],[150,156.2]].forEach(([a0,a1])=>wall(arc(a0,a1),1.5));wall([[R*Math.sin(156.2*D),R*Math.cos(156.2*D)],[13.8,-31.3]],1.5);
+   [[-42.4,-73.9],[-87.1,-119.2],[-130.6,-156.2]].forEach(([a0,a1])=>wall(arc(a0,a1),1.5));wall([[R*Math.sin(-156.2*D),R*Math.cos(-156.2*D)],[-13.8,-31.3]],1.5);
+   const rd=M(0x8a3a24),gn=M(0x2f7a5a);[[80,'東門'],[-80.5,'西門']].forEach(([t,nm])=>{const gt=new THREE.Group(),x=R*Math.sin(t*D),z=R*Math.cos(t*D);
+    [-3.3,3.3].forEach(px=>{gt.add(cyl(.46,.52,.5,stn2,px,.25,0,10),cyl(.28,.32,3.9,rd,px,2.4,0,10));const[cx,cz]=[x+Math.cos(t*D)*px,z-Math.sin(t*D)*px];c.col(cx,cz,.75)});
+    gt.add(box(7.4,.34,.5,gn,0,4.1,0),box(7.4,.2,.6,rd,0,4.38,0),box(6.8,.26,.44,M(0xe2a03a),0,3.76,0));const r=giwaRoof(1.3,.56,.85);r.position.y=4.45;gt.add(r);
+    [-1,1].forEach(sg=>{const p=signPlane([[nm,150,'#f6e7c4']],1.7,.75,['#3a2616','#2a1a0e'],'#c9a35a');p.position.set(0,3.2,sg*.3);if(sg<0)p.rotation.y=Math.PI;gt.add(p)});
+    gt.position.set(x,0,z);gt.rotation.y=t*D;g.add(gt)});
+   /* 산길 쪽문: 돌기둥 한 쌍 */
+   [[144.3,3.1],[-124.9,3.1]].forEach(([t,hw])=>[-1,1].forEach(sg=>{const tt=(t+sg*hw/R/D)*D,x=R*Math.sin(tt),z=R*Math.cos(tt);g.add(slab(.7,2.1,.7,t+sg,stn,x,1.05,z),slab(.95,.22,.95,t+sg+3,stn2,x,2.2,z),sph(.2,stn3,x,2.48,z,6,5));c.col(x,z,.6)}))}}
+ /* 스님 두 분 */
+ {const mk={shirt:0x8d8d88,pants:0x7c7c78,hat:0,hair:0xd9bfa4,vest:0x7a4a2a};[[-3.4,-20.4,.25,'스님'],[6.8,-10.6,-1.1,'스님']].forEach(([x,z,r,n])=>{const[X,Z]=a.w(x,z);npc(mk,X,Z,a.rot+r,n)})}
  /* 흩어진 탑 조각 */
  [[7.6,9,.6],[-8.5,3.4,.5],[13.5,-8.6,.55],[-16,-8,.6],[16.4,14.6,.5],[-6.4,-13.5,.45],[20,-24,.5],[-22,-19.5,.55]].forEach(([x,z,r],i)=>{const q=slab(r*2.2,r*.5,r*1.7,i+40,i%2?stn2:mos,x,r*.2,z);q.rotation.y=i*1.3;q.rotation.z=(i%3-1)*.12;g.add(q)});
  c.stamp(10,18)})}
@@ -1584,7 +1597,7 @@ fontOK.then(()=>{
  window.__ok=true;requestAnimationFrame(t=>{last=t;frame(t);$('#loading').classList.add('off')});
  $('#introGo').onclick=()=>{started=true;$('#intro').classList.add('off');['#hud','#joy','#side','#tip'].forEach(s=>$(s).hidden=false);camYaw=Math.PI;updateCam(1,true);sfx(523,.3,'triangle',.14);setTimeout(()=>$('#tip').style.opacity=0,7000);
   if(!st.seen){st.seen=true;save();setTimeout(()=>toast('문 옆 대여소에서 탈것을 골라 보세요',3200),1200)}};
- window.__dbg={liveWx,GOAT,SU,HALL,openInfo,get sun(){return sun},get hemi(){return hemi},scene,WX,setWx,CB,cableGo,LNCH,LAND,LM,PG,pgStart,pgSpot,openBoat,BOAT,RES,openResort,BJ,bungee,me,FS,fishStart,fishPress,fishEnd,fishSpot,SAYS,get ANIM(){return ANIM},brY,surfY,towerGo,TW,wave,sitToggle,sit,SIT,get benches(){return window.__dbg_b},PATHS,blocked,groundY,startSled,SLED,SL,slXZ,MOBILE,BRG,RIV,PADDY,gh,pathD,rivD,openWish,env,openTree,enterShop,leaveShop,openItem,openBag,IN,COUNTY,startTour,openBus,get tour(){return tour},pickVeh,pl,goTo,setRide,rentBike,L,openStall,openLandmark,openBook,openMap,renderer,st,setT:i=>{todI=i},cam:(y,p)=>{camYaw=y;if(p!=null)camPitch=p;dragT=99}};
+ window.__dbg={liveWx,colliders,GOAT,SU,HALL,openInfo,get sun(){return sun},get hemi(){return hemi},scene,WX,setWx,CB,cableGo,LNCH,LAND,LM,PG,pgStart,pgSpot,openBoat,BOAT,RES,openResort,BJ,bungee,me,FS,fishStart,fishPress,fishEnd,fishSpot,SAYS,get ANIM(){return ANIM},brY,surfY,towerGo,TW,wave,sitToggle,sit,SIT,get benches(){return window.__dbg_b},PATHS,blocked,groundY,startSled,SLED,SL,slXZ,MOBILE,BRG,RIV,PADDY,gh,pathD,rivD,openWish,env,openTree,enterShop,leaveShop,openItem,openBag,IN,COUNTY,startTour,openBus,get tour(){return tour},pickVeh,pl,goTo,setRide,rentBike,L,openStall,openLandmark,openBook,openMap,renderer,st,setT:i=>{todI=i},cam:(y,p)=>{camYaw=y;if(p!=null)camPitch=p;dragT=99}};
 }).catch(e=>{console.error(e);$('#loading').textContent='마을을 짓다가 문제가 생겼어요. 새로고침해 주세요'});
 </script>
 </body>
