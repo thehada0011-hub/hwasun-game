@@ -273,6 +273,10 @@ const RIV=[];const addRiver=(name,W,ctrl)=>{const cv=new THREE.CatmullRomCurve3(
  addRiver('동복천',7,[[jw.x-5,jw.z+38,jw.y-.15],[335,110,-.3],[342,230,-1],[352,330,-1.6],[362,445,-2]])}
 const _rv={d:1e9,y:0,W:0};
 const rivD=(x,z)=>{let dm=1e18,ry=0,rW=0;for(const R of RIV){const p=R.pts;for(let i=0;i<p.length-1;i++){const a=p[i],b=p[i+1],dx=b.x-a.x,dz=b.z-a.z,u=clamp(((x-a.x)*dx+(z-a.z)*dz)/(dx*dx+dz*dz),0,1),px=x-a.x-u*dx,pz=z-a.z-u*dz,d2=px*px+pz*pz;if(d2<dm){dm=d2;ry=a.y+(b.y-a.y)*u;rW=R.W}}}_rv.d=Math.sqrt(dm);_rv.y=ry;_rv.W=rW;return _rv};
+/* 고인돌 유적지 보검재 고갯길: 효산리 쪽(+x)에서 고개를 넘어 대신리 쪽(-x)으로 */
+const GDL={};{const a=L.goindol,W=(x,z,h)=>{const[X,Z]=a.w(x,z);return[X,Z,a.h+h]},F=(x,z,r,h)=>{const[X,Z]=a.w(x,z);flats.push({x:X,z:Z,r,h:a.h+h})};a.xr=34;
+ GDL.p=PATHS.length;addPath([W(14,-20,0),W(13,-32,0),W(11,-41,2.5),W(3,-49,6),W(-9,-53,9),W(-21,-50,8),W(-31,-43,6),W(-39,-33,4.2),W(-38,-23,1.5),W(-30,-15,0),W(-22,-8,0)]);
+ F(19,-45,5,3);F(1,-58,5.5,7);F(-28,-57,7,8.5);F(-49,-38,6.5,4.6)}
 /* 다리 자리에서는 길을 곧게 펴고 높이도 고르게 맞춘다 (다리는 곧은데 길이 휘어 난간과 어긋나던 문제) */
 {for(const pts of PATHS){const S=[0];for(let i=1;i<pts.length;i++)S.push(S[i-1]+Math.hypot(pts[i].x-pts[i-1].x,pts[i].z-pts[i-1].z));
  const X=[];for(let i=0;i<pts.length-1;i++){const a=pts[i],b=pts[i+1];for(const R of RIV){const p=R.pts;for(let j=0;j<p.length-1;j++){const c=p[j],d=p[j+1],r1x=b.x-a.x,r1z=b.z-a.z,r2x=d.x-c.x,r2z=d.z-c.z,den=r1x*r2z-r1z*r2x;if(Math.abs(den)<1e-6)continue;const t=((c.x-a.x)*r2z-(c.z-a.z)*r2x)/den,u=((c.x-a.x)*r1z-(c.z-a.z)*r1x)/den;if(t<0||t>=1||u<0||u>=1)continue;X.push({s:S[i]+t*(S[i+1]-S[i]),h:a.h+(b.h-a.h)*t})}}}
@@ -293,6 +297,7 @@ const UNJ={};{const a=L.unjusa,W=(x,z,h)=>{const[X,Z]=a.w(x,z);return[X,Z,a.h+h]
  UNJ.pw=PATHS.length;addPath([W(-20,-16,0),W(-29,-20,0),W(-34,-22.5,1),W(-39,-25.5,3.5),W(-43.5,-29.5,6.5),W(-47.5,-33.5,9)]);
  UNJ.ps=PATHS.length;addPath([W(-38.5,-24.5,3.3),W(-41.5,-17,4),W(-45.5,-9.5,4.5)]);
  UNJ.pe=PATHS.length;addPath([W(15,-21,0),W(22,-31,.3),W(25.5,-40,4.5),W(29,-50,9)]);
+ [UNJ.pw,UNJ.ps,UNJ.pe].forEach(i=>PATHS[i].stone=1);
  F(-33.6,-30.7,5.5,3.5);F(-52,-12.5,7,4.5);F(-54.5,-38.5,9,9);F(31.5,-52.5,5,9)}
 const PADDY={x:-196,z:59,h:3.5};flats.push({x:PADDY.x,z:PADDY.z,r:21,h:PADDY.h});
 function rawH(x,z){let ws=0,hs=0,dm=1e9;
@@ -410,14 +415,19 @@ function buildPaths(){
  x.globalAlpha=1;const gr=x.createLinearGradient(0,0,128,0);gr.addColorStop(0,'rgba(120,110,60,.75)');gr.addColorStop(.14,'rgba(120,110,60,0)');gr.addColorStop(.86,'rgba(120,110,60,0)');gr.addColorStop(1,'rgba(120,110,60,.75)');x.fillStyle=gr;x.fillRect(0,0,128,128);
  x.fillStyle='rgba(255,250,235,.85)';x.fillRect(61,14,6,56);
  const tex=new THREE.CanvasTexture(c);tex.colorSpace=THREE.SRGBColorSpace;tex.wrapT=THREE.RepeatWrapping;tex.anisotropy=8;
- const P=[],U=[],I=[];let base=0;
- for(const pts of PATHS){if(pts===PATHS[RING])continue;let dist=0;for(let i=0;i<pts.length;i++){const a=pts[Math.max(0,i-1)],b=pts[Math.min(pts.length-1,i+1)],p=pts[i];let tx=b.x-a.x,tz=b.z-a.z;const l=Math.hypot(tx,tz)||1;tx/=l;tz/=l;
-   if(i)dist+=Math.hypot(p.x-pts[i-1].x,p.z-pts[i-1].z);const W=2.7;
-   for(const s of[-1,1]){const px=p.x-tz*W*s,pz=p.z+tx*W*s;P.push(px,surfY(px,pz)+.16,pz);U.push(s<0?0:1,dist/7)}
-   P.push(p.x,surfY(p.x,p.z)+.2,p.z);U.push(.5,dist/7);
+ const ribbon=(tex,stone,W,ud)=>{const P=[],U=[],I=[];let base=0;
+ for(const pts of PATHS){if(pts===PATHS[RING]||!!pts.stone!==stone)continue;let dist=0;for(let i=0;i<pts.length;i++){const a=pts[Math.max(0,i-1)],b=pts[Math.min(pts.length-1,i+1)],p=pts[i];let tx=b.x-a.x,tz=b.z-a.z;const l=Math.hypot(tx,tz)||1;tx/=l;tz/=l;
+   if(i)dist+=Math.hypot(p.x-pts[i-1].x,p.z-pts[i-1].z);
+   for(const s of[-1,1]){const px=p.x-tz*W*s,pz=p.z+tx*W*s;P.push(px,surfY(px,pz)+.16,pz);U.push(s<0?0:1,dist/ud)}
+   P.push(p.x,surfY(p.x,p.z)+.2,p.z);U.push(.5,dist/ud);
    if(i<pts.length-1){const o=base+i*3;I.push(o,o+2,o+3,o+2,o+5,o+3,o+2,o+1,o+5,o+1,o+4,o+5)}}base+=pts.length*3}
  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(U,2));g.setIndex(I);g.computeVertexNormals();
- const m=new THREE.Mesh(g,new THREE.MeshStandardMaterial({map:tex,roughness:1,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2,side:THREE.DoubleSide}));m.receiveShadow=true;scene.add(m)}
+ const m=new THREE.Mesh(g,new THREE.MeshStandardMaterial({map:tex,roughness:1,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2,side:THREE.DoubleSide}));m.receiveShadow=true;scene.add(m)};ribbon(tex,false,2.7,7);
+ /* 돌길: 넓적한 돌을 깐 산길 */
+ {const c2=document.createElement('canvas');c2.width=c2.height=256;const y=c2.getContext('2d');y.fillStyle='#6f6a5e';y.fillRect(0,0,256,256);let sd=7;const rn=()=>{sd=(sd*16807)%2147483647;return sd/2147483647};
+  const rows=[0,44,84,130,170,214,256];for(let r=0;r<6;r++){let x0=6;const y0=rows[r]+3,h=rows[r+1]-rows[r]-6;while(x0<246){const w=Math.min(250-x0,46+rn()*52);y.fillStyle=['#a9a394','#b8b2a2','#9a9486','#aeb0a0','#a39a88'][Math.floor(rn()*5)];y.beginPath();y.roundRect(x0,y0+rn()*3,w,h-rn()*4,7);y.fill();y.fillStyle='rgba(255,255,255,.08)';y.fillRect(x0+5,y0+5,w*.5,3);x0+=w+6}}
+  const gr2=y.createLinearGradient(0,0,256,0);gr2.addColorStop(0,'rgba(90,95,60,.8)');gr2.addColorStop(.1,'rgba(90,95,60,0)');gr2.addColorStop(.9,'rgba(90,95,60,0)');gr2.addColorStop(1,'rgba(90,95,60,.8)');y.fillStyle=gr2;y.fillRect(0,0,256,256);
+  const t2=new THREE.CanvasTexture(c2);t2.colorSpace=THREE.SRGBColorSpace;t2.wrapT=THREE.RepeatWrapping;t2.anisotropy=8;ribbon(t2,true,2.3,5)}}
 function waterMat(deep,shallow,tint,R,river){
  const u=THREE.UniformsUtils.merge([THREE.UniformsLib.fog,{time:{value:0},deep:{value:new THREE.Color(deep)},shallow:{value:new THREE.Color(shallow)},tint:{value:new THREE.Color(tint)},skyC:{value:new THREE.Color()},sunDir:{value:new THREE.Vector3()},sunCol:{value:new THREE.Color()},R:{value:R}}]);
  const m=new THREE.ShaderMaterial({uniforms:u,fog:true,transparent:true,
@@ -1365,25 +1375,81 @@ function buildUnjusa(){const a=L.unjusa;a.beaconH=18;site(a,(g,c)=>{const stn=M(
  [[7.6,9,.6],[-8.5,3.4,.5],[13.5,-8.6,.55],[-16,-8,.6],[16.4,14.6,.5],[-6.4,-13.5,.45],[20,-24,.5],[-22,-19.5,.55]].forEach(([x,z,r],i)=>{const q=slab(r*2.2,r*.5,r*1.7,i+40,i%2?stn2:mos,x,r*.2,z);q.rotation.y=i*1.3;q.rotation.z=(i%3-1)*.12;g.add(q)});
  c.stamp(10,18)})}
 
-function buildGoindol(){const a=L.goindol;a.beaconH=17;site(a,(g,c)=>{const s1=M(0x8f8a7e,true),s2=M(0x7a756a,true),s3=M(0xa39d8e,true);
- const table=(x,z,s,ry)=>{const d=new THREE.Group();d.add(slab(.7,2,2.6,x,s2,-1.1,1,0),slab(.7,2,2.6,z,s2,1.1,1,0));const cap=slab(4.6,.9,3.6,x+z,s1,0,2.45,0);cap.rotation.z=.05;d.add(cap);d.position.set(x,0,z);d.scale.setScalar(s);d.rotation.y=ry;g.add(d);c.col(x,z,2.4*s)};
- const go=(x,z,s,ry)=>{const d=new THREE.Group();[[-1,-.8],[1,-.8],[-1,.8],[1,.8]].forEach(([px,pz],i)=>d.add(rock(.5,i+x,s2,px,.4,pz,1,.8,1)));d.add(rock(2,x*3+z,i=>0,0,0,0));d.children.pop();const cap=rock(2,x*3+z,s1,0,1.55,0,1.2,.5,.95,2);d.add(cap);d.position.set(x,0,z);d.scale.setScalar(s);d.rotation.y=ry;g.add(d);c.col(x,z,2.1*s)};
- table(-4,6,1.25,.3);table(13,-6,1,1.2);go(-16,10,1,0);go(5,-14,1.2,.8);go(-20,-6,.9,2);go(18,10,.85,1);go(-8,-22,1.05,.4);go(24,-2,.8,2.4);
- /* 핑매바위 */
- {const d=new THREE.Group();[[-2,-1.4],[2,-1.4],[-2,1.4],[2,1.4],[0,0]].forEach(([px,pz],i)=>d.add(rock(.9,i+40,s2,px,.6,pz,1,.7,1)));d.add(rock(4,77,s3,0,3.1,0,1.35,.62,1,2));d.position.set(-13,0,-9);d.rotation.y=.5;g.add(d);c.col(-13,-9,4.6);
-  const sg=signPlane([['핑매바위',90,'#fff6e4'],['화순에서 가장 큰 덮개돌',42,'#ffe2a8']],2.8,1.2),pb=new THREE.Group();pb.add(cyl(.09,.1,1.8,M(0x6b4a2b),0,.9,0,6));sg.position.set(0,1.9,.08);pb.add(sg);pb.position.set(-7.6,0,-4.5);pb.rotation.y=.6;g.add(pb)}
- /* 채석장 */
- for(let i=0;i<16;i++){const x=rr(-16,18),z=rr(-40,-27),y=c.gy(x,z);g.add(rock(rr(1.6,3.6),i+50,i%3?s1:s3,x,y+.6,z,1,rr(.6,1),1))}
- /* 덮개돌 끌기: 통나무 굴림대와 밧줄 */
- {const d=new THREE.Group();for(let i=0;i<5;i++)d.add(cyl(.22,.22,3.6,M(0x8a6136),-2.4+i*1.2,.22,0,8).rotateX(Math.PI/2));d.add(slab(3.6,1.1,2.6,61,s1,-.4,1.05,0));[-.7,.7].forEach(z=>d.add(tube([1.4,1,z],[5.4,.5,z*1.6],.05,M(0xd9c79a))));d.position.set(6,0,8);d.rotation.y=-.3;g.add(d);c.col(5.6,8,2.6)}
- /* 움집 */
- [[19,-17,1.1],[25,-11,.85]].forEach(([x,z,s])=>{const h=new THREE.Group();h.add(cyl(2.3,2.5,.9,M(0x8a6a4a,true),0,.45,0,10));h.add(mesh(rough(new THREE.ConeGeometry(3.3,3.6,12,3),.1,1.4,x),M(0xc9a35a,true),0,2.5,0));h.add(box(1,1.3,.3,M(0x3a2a1c),0,.75,2.35));h.position.set(x,0,z);h.scale.setScalar(s);h.rotation.y=-1;g.add(h);c.col(x,z,2.9*s)});
+function buildGoindol(){const a=L.goindol;a.beaconH=17;site(a,(g,c)=>{const s1=M(0x8f8a7e,true),s2=M(0x7a756a,true),s3=M(0xa39d8e,true),s4=M(0x6c675d,true),ln=M(0x4a463e),wdm=M(0x6b4a2b),OB=[];
+ const cc=(x,z,r)=>{OB.push([x,z,r]);c.col(x,z,r)};
+ /* 탁자식: 판돌 두 장 위에 덮개돌 */
+ const table=(x,z,s,ry)=>{const d=new THREE.Group();d.add(slab(.7,2,2.6,x,s2,-1.1,1,0),slab(.7,2,2.6,z,s2,1.1,1,0));const cap=slab(4.6,.9,3.6,x+z,s1,0,2.45,0);cap.rotation.z=.05;d.add(cap);d.position.set(x,c.gy(x,z),z);d.scale.setScalar(s);d.rotation.y=ry;g.add(d);cc(x,z,2.4*s)};
+ /* 바둑판식(기반식): 작은 받침돌 위에 두툼한 덮개돌 */
+ const go=(x,z,s,ry,m=s1)=>{const d=new THREE.Group();[[-1,-.8],[1,-.8],[-1,.8],[1,.8]].forEach(([px,pz],i)=>d.add(rock(.5,i+x,s2,px,.4,pz,1,.8,1)));d.add(rock(2,x*3+z,m,0,1.55,0,1.2,.5,.95,2));d.position.set(x,c.gy(x,z),z);d.scale.setScalar(s);d.rotation.y=ry;g.add(d);cc(x,z,2.1*s)};
+ /* 개석식: 받침돌 없이 땅에 놓인 덮개돌 */
+ const cap=(x,z,s,ry)=>{const q=rock(1.5*s,x*5+z*3,[s1,s3,s2,s4][Math.abs(Math.round(x+z))%4],x,c.gy(x,z)+.42*s,z,1.25,.42,.9,2);q.rotation.y=ry;g.add(q);cc(x,z,1.5*s)};
+ const row=(x0,z0,x1,z1,n,s,sd)=>{for(let k=0;k<n;k++){const f=n>1?k/(n-1):0,jx=((k*7+sd)%5-2)*.5,jz=((k*11+sd)%5-2)*.5;cap(lerp(x0,x1,f)+jx,lerp(z0,z1,f)+jz,s*(.75+((k*3+sd)%4)*.12),k*1.3+sd)}};
+ const INFO={
+  goe:{t:'괴바위 고인돌군',s:'효산리 쪽 들머리의 고인돌 47기',p:['효산리 모산마을에서 고갯길로 들어서면 가장 먼저 만나는 고인돌 무리예요. 47기가 모여 있어요.','큰 덮개돌이 웅크린 고양이를 닮았다고 해서 괴바위라고 부른다고 전해요. 괴는 고양이의 옛말이에요.']},
+  gwan:{t:'관청바위 고인돌군',s:'가장 많은 190기가 모인 곳',p:['고인돌 190기가 모여 있어 화순 유적에서 수가 가장 많은 무리예요.','옛날 보성 원님이 나주로 가는 길에 이 바위에서 쉬며 관청 일을 보았다고 해서 관청바위라는 이름이 붙었다고 전해요.']},
+  dal:{t:'달바위 고인돌군',s:'보름달처럼 보이는 큰 고인돌',p:['산등성이에 있는 가장 큰 고인돌이 보름달처럼 둥글게 보여서 달바위라고 불러요. 작은 고인돌 40기가 산비탈을 따라 줄지어 있어요.','2004년 주변을 정비할 때 돌 화살촉과 돌조각이 나왔어요.']},
+  madang:{t:'마당바위 고인돌',s:'마당처럼 넓은 바둑판식 고인돌',p:['길이 약 6.5m, 두께 약 1.1m의 넓은 덮개돌을 받침돌 열 개가 받치고 있는 바둑판식 고인돌이에요. 마당처럼 넓다고 마당바위예요.','둘레에는 무덤 자리를 표시한 돌이 타원 모양으로 놓여 있어요.']},
+  bogeom:{t:'보검재',b:'해발 188.5m',s:'효산리와 대신리를 잇는 고개',p:['보성과 나주를 잇는 지름길이던 고개예요. 보성재라고도 불러요.','산적이 자주 나타나자 마을 사람들이 장수가 나타나 물리쳐 주기를 바라며 핑매바위 밑에 보검을 숨겼다는 이야기에서 이름이 왔다고 해요.']},
+  ping:{t:'핑매바위 고인돌',b:'200톤 이상',s:'화순에서 가장 큰 덮개돌',p:['덮개돌 길이가 7m, 높이가 4m이고 무게는 200톤이 넘어요. 밑에는 받침돌이 괴어 있어요.','마고 할머니가 운주사 천불천탑 쌓는 데 쓰려고 치마폭에 싸 가다가 닭이 울어 그만 두고 갔다는 전설이 있어요. 핑매는 돌팔매라는 뜻이에요.','위에 난 구멍에 왼손으로 돌을 던져 넣으면 혼인한다는 이야기도 있어요.']},
+  gam:{t:'감태바위 채석장',s:'덮개돌을 떼어 내던 곳',p:['고인돌 덮개돌을 캐낸 채석장이에요. 바위에 구멍을 판 흔적이 남아 있고, 떼어 낸 뒤 바위벽 옆에 비스듬히 세워 둔 덮개돌도 있어요.','바위 모양이 갓을 쓴 사람 같다고 감태바위라고 불러요. 바로 아래에는 탁자식, 바둑판식, 개석식 고인돌 140기가 함께 있어서 돌을 떼어 내 고인돌을 만드는 과정을 한눈에 볼 수 있어요.']},
+  dae:{t:'대신리 발굴지',b:'보호각',s:'땅속 무덤방을 볼 수 있는 곳',p:['1999년에 고인돌 35기를 발굴 조사한 자리예요. 여러 모양의 무덤방이 확인됐고 2008년에 보호각을 세웠어요.','붉은간토기, 가락바퀴, 돌검 조각, 돌화살촉이 나왔어요. 고인돌은 약 2,500년에서 2,800년 전에 만든 것으로 보고 있어요.']},
+  exp:{t:'선사 체험장',s:'덮개돌 끌기와 움집',p:['통나무 굴림대 위에 덮개돌을 올리고 여럿이 밧줄로 끌어 옮기던 모습을 볼 수 있어요.','효산리와 대신리 사이 고갯길을 따라 고인돌 596기가 모여 있고, 2000년에 고창, 강화와 함께 유네스코 세계유산이 됐어요.']}};
+ const mark=(k,x,z,ry=0,sub)=>{const o=INFO[k],y=c.gy(x,z),sg=signPlane([[o.t,o.t.length>6?58:84,'#fff6e4'],[sub||o.s,32,'#ffe2a8']],2.6,1),pb=new THREE.Group();pb.add(cyl(.09,.1,2,wdm,0,1,0,6));sg.position.set(0,2,.08);pb.add(sg);pb.position.set(x,y,z);pb.rotation.y=ry;g.add(pb);OB.push([x,z,2.6]);
+  const[X,Z]=a.w(x+Math.sin(ry)*1.7,z+Math.cos(ry)*1.7);addSpot({x:X,z:Z,r:2.4,label:o.t+' 이야기',fn:()=>openInfo(o),color:0xe6d6a8})};
+ /* ---- 1. 괴바위 고인돌군 (효산리 쪽 들머리) ---- */
+ {const x=24,z=-16,d=new THREE.Group();[[-1.6,-1],[1.6,-1],[-1.6,1],[1.6,1]].forEach(([px,pz],i)=>d.add(rock(.7,i+11,s2,px,.5,pz,1,.8,1)));const b=rock(2.9,301,s1,-.2,2.1,0,1.25,.6,.95,2);d.add(b,rock(1.25,302,s1,2.9,3,.1,1,.85,.9),rock(.34,303,s1,3.2,4,.55,.7,1.3,.5),rock(.34,304,s1,3.2,4,-.4,.7,1.3,.5));d.position.set(x,0,z);d.rotation.y=2.3;g.add(d);cc(x,z,3.6);
+  row(27,-6,20,-7,3,1,1);row(29,-21,22,-24,3,.9,4);go(18,-12,.8,1);mark('goe',19.4,-18.6,2.6)}
+ /* ---- 2. 관청바위 고인돌군 ---- */
+ {const x=4,z=-27,d=new THREE.Group();for(let k=0;k<6;k++){const an=k/6*6.283;d.add(rock(.6,k+21,s2,Math.cos(an)*2.2,.42,Math.sin(an)*1.5,1,.8,1))}d.add(slab(6.4,1.15,4.6,311,s3,0,1.4,0));d.position.set(x,0,z);d.rotation.y=.35;g.add(d);cc(x,z,3.7);
+  row(-6,-24,-4,-32,3,1,2);row(-13,-22,-12,-31,3,.95,6);row(1,-34,-8,-35,3,.85,9);table(-2,-17,.8,1.2);go(7,-18,.75,.5);mark('gwan',9.4,-24.4,1.1)}
+ /* ---- 3. 달바위 (산등성이) ---- */
+ {const x=19,z=-45,y=c.gy(x,z),d=new THREE.Group();[[-1.3,-.8],[1.3,-.8],[-1.3,.8],[1.3,.8]].forEach(([px,pz],i)=>d.add(rock(.6,i+31,s2,px,.42,pz,1,.8,1)));const m=mesh(rough(new THREE.SphereGeometry(2.7,14,10),.06,1.1,321),s3,0,2.3,0);m.scale.set(1.08,.72,1);d.add(m);d.position.set(x,y,z);g.add(d);cc(x,z,3);
+  [[25,-38],[27,-44],[24,-51],[14,-51],[29,-33]].forEach(([px,pz],k)=>cap(px,pz,.8+k%2*.15,k*1.1));mark('dal',14.6,-40.4,.5)}
+ /* ---- 4. 마당바위 ---- */
+ {const x=1,z=-58,y=c.gy(x,z),d=new THREE.Group();for(let k=0;k<10;k++){const an=k/10*6.283;d.add(rock(.45,k+41,s2,Math.cos(an)*2.5,.32,Math.sin(an)*1.6,1,.8,1))}d.add(slab(6.5,1.1,4.4,331,s1,0,1.15,0));d.position.set(x,y,z);d.rotation.y=-.2;g.add(d);cc(x,z,3.6);
+  for(let k=0;k<16;k++){const an=k/16*6.283,px=x+Math.cos(an)*5,pz=z+Math.sin(an)*3.9;if(pz>z+2.6)continue;g.add(rock(.3,k+51,s4,px,c.gy(px,pz)+.18,pz,1,.7,1))}mark('madang',5.6,-52.6,.4)}
+ /* ---- 5. 보검재 고갯마루 ---- */
+ {const x=-10.5,z=-57.4,y=c.gy(x,z);g.add(slab(1.3,2.7,.75,341,M(0x8d8a80,true),x,y+1.35,z));const sg=signPlane([['보검재',120,'#2b1d12'],['해발 188.5m',52,'#7e2414']],1.15,2,['#d2cec1','#bab6a9'],null);sg.position.set(x,y+1.5,z+.4);g.add(sg);cc(x,z,1.1);
+  [[-13.6,-56.4],[-7.4,-57.8]].forEach(([px,pz],k)=>{const py=c.gy(px,pz);for(let i=0;i<5;i++){const r=.42-i*.07;g.add(rock(r,k*9+i+61,[s1,s3,s2][i%3],px,py+.25+i*.42,pz,1,.7,1))}});mark('bogeom',-14.6,-49.4,-.3)}
+ /* ---- 6. 핑매바위 (대신리 쪽 산비탈) ---- */
+ {const x=-28,z=-57,y=c.gy(x,z),d=new THREE.Group();[[-2.4,-1.5],[2.4,-1.5],[-2.4,1.5],[2.4,1.5],[0,0],[0,-1.8]].forEach(([px,pz],i)=>d.add(rock(.95,i+71,s2,px,.62,pz,1,.7,1)));d.add(rock(4.3,77,s3,0,3.5,0,1.4,.7,1,2));
+  d.add(cyl(.34,.3,.3,ln,.6,6.38,.2,8));[[1.5,.4],[-.4,.9],[.9,-.6],[-1.2,-.2],[2.1,-.3]].forEach(([px,pz],i)=>d.add(rock(.16,i+81,s1,px,6.3-Math.abs(px)*.12,pz,1,.7,1)));for(let k=0;k<4;k++){const l=box(.05,.9,.05,ln,-3+k*2,2.3,4.1);l.rotation.z=.2*(k%2?1:-1);d.add(l)}
+  d.position.set(x,y,z);d.rotation.y=.4;g.add(d);cc(x,z,5.2);[[-35,-50],[-20,-58.5],[-33.4,-62]].forEach(([px,pz],k)=>cap(px,pz,.8,k));mark('ping',-24.6,-48.6,-.2)}
+ /* ---- 7. 감태바위 채석장과 그 아래 고인돌군 ---- */
+ {const x=-56,z=-43,y=c.gy(-49,-38),q=new THREE.Group(),cl=M(0x9a9588,true),cl2=M(0x858074,true);
+  q.add(slab(17,9,3.4,351,cl,0,4.5,0),slab(8,5,3,352,cl2,-10.5,2.5,.6),slab(6,6.6,3,353,cl2,10,3.3,.4),rock(2.6,354,cl,-2,10,0,1.5,.6,1,2),slab(4.6,1.1,3.4,355,cl2,-2,11.2,.2));
+  [-5.2,-1.4,2.6,6].forEach((px,k)=>{const l=box(.09,7.4-k%2*1.5,.06,ln,px,4.2,1.74);l.rotation.z=(k%2?.05:-.04);q.add(l)});[2.4,5.3].forEach(py=>q.add(box(15,.08,.06,ln,0,py,1.74)));
+  for(let k=0;k<7;k++)q.add(box(.24,.3,.2,ln,-4.6+k*.55,3.4,1.76));for(let k=0;k<5;k++)q.add(box(.24,.3,.2,ln,3+k*.55,6,1.76));
+  for(let k=0;k<3;k++){const w=box(.16,.5,.16,M(0x9a6a3a),-4.4+k*1.1,3.7,1.95);w.rotation.x=.5;q.add(w)}
+  const lean=slab(4.6,.85,3.2,356,s3,5.4,1.9,3.3);lean.rotation.x=-1.05;q.add(lean);q.add(slab(3.4,.8,2.6,357,s1,-6.5,.5,4.6),slab(2.6,.7,2,358,s3,-2.4,.4,5.6),rock(.8,359,s2,1.4,.4,5.2,1.2,.6,1),rock(.6,360,s1,8.4,.3,5.8,1.2,.6,1));
+  q.position.set(x,y-.3,z);q.rotation.y=.95;g.add(q);for(let k=-2;k<=2;k++)c.col(x+Math.cos(.95)*k*4.2,z-Math.sin(.95)*k*4.2,3.6);cc(-50.6,-37.6,2.4);
+  /* 굴림대에 올린 덮개돌 */
+  {const d=new THREE.Group();for(let i=0;i<4;i++)d.add(cyl(.2,.2,3.2,M(0x8a6136),-1.8+i*1.2,.2,0,8).rotateX(Math.PI/2));d.add(slab(3.2,.9,2.3,362,s1,0,.9,0));d.position.set(-44.6,c.gy(-44.6,-41.4),-41.4);d.rotation.y=.5;g.add(d);cc(-44.6,-41.4,2.2)}
+  table(-45,-25,.85,.7);go(-33,-27,.9,1.6);go(-44,-18,.75,.3);row(-33,-20,-27,-25,3,.9,3);cap(-48,-30,.8,1);table(-25,-19,.7,2.2);mark('gam',-43.4,-34.6,2.4)}
+ /* ---- 8. 대신리 발굴지 보호각 ---- */
+ {const x=-19,z=8,d=new THREE.Group(),stl=M(0x6f757c),rf=M(0x5a6068),soil=M(0x8a6f52,true),dkf=M(0x4a3b2c,true);d.add(box(15,.12,10,soil,0,.06,0));
+  [[-7,-4.6],[7,-4.6],[-7,4.6],[7,4.6],[0,-4.6],[0,4.6]].forEach(([px,pz])=>d.add(box(.3,4.2,.3,stl,px,2.1,pz)));[-1,1].forEach(sd=>{const r=box(16,.16,5.9,rf,0,5,sd*2.7);r.rotation.x=sd*.28;d.add(r);d.add(box(14.2,.1,.1,stl,0,1,sd*4.6),box(14.2,.1,.1,stl,0,.55,sd*4.6))});d.add(box(16,.2,.3,stl,0,5.78,0),box(.1,.1,9.2,stl,-7,1,0),box(.1,.1,3,stl,7,1,-3.1),box(.1,.1,3,stl,7,1,3.1));
+  [[-4.6,-2.2,2.2,1.1,.2],[-1,-2.4,1.9,.9,-.1],[2.8,-2,2.4,1.2,.15],[-3.8,1.9,2,1,-.2],[.2,2.2,2.3,1,.1],[4.2,2,1.8,.9,.3]].forEach(([px,pz,w,dd,ry],k)=>{const ch=new THREE.Group();ch.add(box(w,.1,dd,dkf,0,.16,0));for(let i=0;i<4;i++){ch.add(rock(.26,k*9+i,s2,-w/2+i*w/3,.26,-dd/2-.12,1.3,.8,.7),rock(.26,k*9+i+4,s1,-w/2+i*w/3,.26,dd/2+.12,1.3,.8,.7))}[-1,1].forEach(e=>ch.add(rock(.26,k+90,s3,e*(w/2+.16),.26,0,.7,.8,1.6)));ch.position.set(px,0,pz);ch.rotation.y=ry;d.add(ch)});
+  d.add(rock(.16,95,M(0xb0452c),-1,.36,-2.4,1,1.1,1),box(.5,.05,.08,s3,2.8,.24,-2));
+  d.position.set(x,0,z);d.rotation.y=.25;g.add(d);[[-7,-4.6],[7,-4.6],[-7,4.6],[7,4.6]].forEach(([px,pz])=>{const cs=Math.cos(.25),sn=Math.sin(.25);cc(x+px*cs+pz*sn,z-px*sn+pz*cs,.7)});OB.push([x,z,9]);
+  /* 옮겨 모아 둔 덮개돌 */
+  row(-30,-2,-24,-4,3,.9,5);row(-29,19,-22,21,3,.85,8);mark('dae',-9.4,12.6,.9)}
+ /* ---- 9. 선사 체험장: 덮개돌 끌기와 움집 ---- */
+ {const d=new THREE.Group();for(let i=0;i<5;i++)d.add(cyl(.22,.22,3.6,M(0x8a6136),-2.4+i*1.2,.22,0,8).rotateX(Math.PI/2));d.add(slab(3.6,1.1,2.6,61,s1,-.4,1.05,0));[-.7,.7].forEach(z=>d.add(tube([1.4,1,z],[5.4,.5,z*1.6],.05,M(0xd9c79a))));d.position.set(8,0,4);d.rotation.y=-.3;g.add(d);cc(7.6,4,2.6);OB.push([12,3,3]);
+  crowd([[12.6,2.4,-1.9,3,2],[13.2,4,-1.8,5,2],[14.6,2.9,-1.9,1,2]].map(([x,z,r,i,p])=>{const[X,Z]=a.w(x,z);return[X,Z,a.rot+r,i,p]}));
+  [[19,8,1.1],[25,13,.85],[21,17,.75]].forEach(([x,z,s])=>{const h=new THREE.Group();h.add(cyl(2.3,2.5,.9,M(0x8a6a4a,true),0,.45,0,10));h.add(mesh(rough(new THREE.ConeGeometry(3.3,3.6,12,3),.1,1.4,x),M(0xc9a35a,true),0,2.5,0));h.add(box(1,1.3,.3,M(0x3a2a1c),0,.75,2.35));h.position.set(x,0,z);h.scale.setScalar(s);h.rotation.y=-1.6;g.add(h);cc(x,z,2.9*s)});
+  /* 모닥불 자리 */
+  {const fx=14.6,fz=11.6;for(let k=0;k<7;k++){const an=k/7*6.283;g.add(rock(.22,k+97,s2,fx+Math.cos(an)*.7,.14,fz+Math.sin(an)*.7,1,.7,1))}[-.5,.5].forEach(r=>{const l=cyl(.07,.07,1.1,M(0x4a3526),fx,.2,fz,5);l.rotation.z=Math.PI/2;l.rotation.y=r*2;g.add(l)});OB.push([fx,fz,1.6])}
+  mark('exp',3.4,8.4,-.4)}
+ /* 세계유산 표지석 */
+ {const x=-5.4,z=27;g.add(slab(3.4,1.9,.8,371,M(0x8d8a80,true),x,.95,z),slab(4.2,.4,1.4,372,s2,x,.2,z));const sg=signPlane([['화순 고인돌 유적',70,'#2b1d12'],['유네스코 세계유산 · 2000년',40,'#7e2414']],3,1.3,['#d2cec1','#bab6a9'],null);sg.position.set(x,1.05,z+.42);g.add(sg);cc(x,z,2)}
+ /* 고갯길 안내판 */
+ {const sg=signPlane([['보검재 고갯길',76,'#fff6e4'],['달바위 · 마당바위 · 핑매바위 · 채석장',32,'#ffe2a8']],3,1.1),pb=new THREE.Group();pb.add(cyl(.09,.1,2.2,wdm,0,1.1,0,6));sg.position.set(0,2.2,.08);pb.add(sg);pb.position.set(17.6,0,-27.5);pb.rotation.y=.2;g.add(pb);OB.push([17.6,-27.5,2])}
  /* 가을꽃밭 */
- {const cols=[0xf09ac0,0xfff4f0,0xd95a9a,0xf2d14a,0xe86f5a],pts=[];let gg=0;while(pts.length<520&&gg++<4000){const x=rr(-33,33),z=rr(-26,33);if(Math.hypot(x,z)>35||(Math.abs(x)<3.4&&z>4))continue;if(Math.hypot(x+4,z-6)<4||Math.hypot(x+13,z+9)<6||Math.hypot(x-6,z-8)<4||Math.hypot(x-5,z-16)<4)continue;const band=Math.sin(x*.35+z*.2);if(band<.1)continue;pts.push([x,z])}
+ {const cols=[0xf09ac0,0xfff4f0,0xd95a9a,0xf2d14a,0xe86f5a],pts=[];let gg=0;while(pts.length<520&&gg++<6000){const x=rr(-33,33),z=rr(-30,33);if(Math.hypot(x,z)>35||(Math.abs(x)<3.4&&z>4))continue;if(OB.some(o=>Math.hypot(x-o[0],z-o[1])<o[2]+.8))continue;{const[X,Z]=a.w(x,z);if(pathD(X,Z)<4.2)continue}const band=Math.sin(x*.35+z*.2);if(band<.1)continue;pts.push([x,z])}
   const im=new THREE.InstancedMesh(new THREE.IcosahedronGeometry(.26,0),new THREE.MeshStandardMaterial({color:0xffffff,roughness:.8,flatShading:true}),pts.length),D=new THREE.Object3D();pts.forEach(([x,z],i)=>{D.position.set(x,.5+rnd()*.25,z);D.rotation.y=rnd()*6;D.updateMatrix();im.setMatrixAt(i,D.matrix);im.setColorAt(i,tC.set(cols[Math.floor((x+40)/9)%5]))});im.userData.keep=1;g.add(im);
   const st=new THREE.InstancedMesh(new THREE.CylinderGeometry(.025,.03,.6,4),new THREE.MeshStandardMaterial({color:0x5f8a3a}),pts.length);pts.forEach(([x,z],i)=>{D.position.set(x,.28,z);D.updateMatrix();st.setMatrixAt(i,D.matrix)});st.userData.keep=1;g.add(st)}
- c.stamp(5,16)})}
-
+ c.stamp(5,18)})}
 function buildSeryangji(){const a=L.seryangji;a.beaconH=17;site(a,(g,c)=>{const wd=M(0x9a6a3a),dk=M(0x6b4a2b);
  /* 사진 데크 */
  for(let i=0;i<12;i++)g.add(box(6,.14,.72,i%2?wd:M(0xa97a48),0,.25-i*.03,-15-i*.76));[-2.9,2.9].forEach(x=>{for(let i=0;i<5;i++){const z=-15-i*2.05;g.add(box(.16,1.2+(i>1?1.4:0),.16,dk,x,.5-(i>1?.7:0)-i*.06,z))}g.add(tube([x,1.02,-15],[x,.74,-23.4],.06,dk))});g.add(tube([-2.9,.74,-23.6],[2.9,.74,-23.6],.06,dk));
