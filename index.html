@@ -1555,7 +1555,7 @@ function startTour(from,to){const legs=[];if(from!=='market')legs.push(PATHS[SPO
 function tourStep(dt){const t=tour,leg=t.legs[t.li],d0=Math.hypot(leg[1].x-leg[0].x,leg[1].z-leg[0].z),len=d0*(leg.length-1);t.v=lerp(t.v,t.s>len-30?10:31,Math.min(1,dt*1.2));t.s+=t.v*dt;
  if(t.s>=len){if(t.li<t.legs.length-1){t.li++;t.s=0;t.cut=1;toast('화순 장터를 지나가요');return tourStep(0)}return endTour()}
  const f=t.s/d0,i=Math.min(leg.length-2,Math.floor(f)),u=f-i,a=leg[i],b=leg[i+1],x=lerp(a.x,b.x,u),z=lerp(a.z,b.z,u),c=leg[Math.min(leg.length-1,i+3)],hd=Math.atan2(c.x-a.x,c.z-a.z);
- let dh=hd-bus.g.rotation.y;dh=Math.atan2(Math.sin(dh),Math.cos(dh));const ry=t.cut||!dt?hd:bus.g.rotation.y+dh*Math.min(1,dt*5),y=gh(x,z),yf=gh(x+Math.sin(ry)*3,z+Math.cos(ry)*3),yb=gh(x-Math.sin(ry)*3,z-Math.cos(ry)*3);
+ let dh=hd-bus.g.rotation.y;dh=Math.atan2(Math.sin(dh),Math.cos(dh));const ry=t.cut||!dt?hd:bus.g.rotation.y+dh*Math.min(1,dt*5),y=surfY(x,z),yf=surfY(x+Math.sin(ry)*3,z+Math.cos(ry)*3),yb=surfY(x-Math.sin(ry)*3,z-Math.cos(ry)*3);
  bus.g.position.set(x,Math.max(y,(yf+yb)/2)+.05,z);bus.g.rotation.set(-Math.atan2(yf-yb,6),ry,0);bus.wheels.forEach(w=>w.rotation.x+=t.v*dt/.52);pl.x=x;pl.z=z;pl.y=y;pl.head=ry;
  if(t.cut){t.cut=0;camYaw=ry;updateCam(1,true)}else{let d=ry-camYaw;d=Math.atan2(Math.sin(d),Math.cos(d));if(dragT<0)camYaw+=d*Math.min(1,dt*1.6)}}
 function endTour(){if(!tour)return;const to=tour.to,s=STOPS[to];tour=null;near=null;$('#act').hidden=true;const hx=Math.sin(s.ry)*3,hz=Math.cos(s.ry)*3;
