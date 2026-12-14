@@ -1334,8 +1334,13 @@ function buildUnjusa(){const a=L.unjusa;a.beaconH=18;site(a,(g,c)=>{const stn=M(
     gt.add(box(7.4,.34,.5,gn,0,4.1,0),box(7.4,.2,.6,rd,0,4.38,0),box(6.8,.26,.44,M(0xe2a03a),0,3.76,0));const r=giwaRoof(1.3,.56,.85);r.position.y=4.45;gt.add(r);
     [-1,1].forEach(sg=>{const p=signPlane([[nm,150,'#f6e7c4']],1.7,.75,['#3a2616','#2a1a0e'],'#c9a35a');p.position.set(0,3.2,sg*.3);if(sg<0)p.rotation.y=Math.PI;gt.add(p)});
     gt.position.set(x,0,z);gt.rotation.y=t*D;g.add(gt)});}}
- /* 스님 두 분 */
- {const mk={shirt:0x8d8d88,pants:0x7c7c78,hat:0,hair:0xd9bfa4,vest:0x7a4a2a};[[-3.4,-20.4,.25,'스님'],[6.8,-10.6,-1.1,'스님']].forEach(([x,z,r,n])=>{const[X,Z]=a.w(x,z);npc(mk,X,Z,a.rot+r,n)})}
+ /* 스님 두 분: 경내를 천천히 거닐다 가끔 멈춰 선다 */
+ {const mk={shirt:0x8d8d88,pants:0x7c7c78,hat:0,hair:0xd9bfa4,vest:0x7a4a2a};
+  [[[3.8,21],[3.9,4],[3.7,-8],[2,-16],[6.2,-16.4],[6.5,-6],[6.5,8],[6.3,21]],[[-6.5,7],[-12,6],[-18,3],[-18,-8],[-12,-9.5],[-6.2,-7.4],[-5.8,2]]].forEach((lp,i)=>{
+   const W=lp.map(([x,z])=>a.w(x,z)),n=W.length,L=[];let tot=0;for(let k=0;k<n;k++){const A=W[k],B=W[(k+1)%n],l=Math.hypot(B[0]-A[0],B[1]-A[1]);L.push(l);tot+=l}
+   const p=lite(person(mk));scene.add(p.root);WALK.push(p.root);{const{tx,a:ar}=pill('스님','#2b1d12cc','#fff6e4',34);const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:tx,depthWrite:false}));sp.scale.set(ar*.62,.62,1);sp.position.y=3.25;p.root.add(sp)}
+   let u=i*17,d=0,ry=0;updaters.push((t,dt)=>{const k=sstep(-.7,-.4,Math.sin(t*.17+i*2.3)),v=.95*k;u=(u+v*dt)%tot;d+=v*dt;let q=u,s=0;while(q>L[s]){q-=L[s];s++}const A=W[s],B=W[(s+1)%n],f=q/L[s],x=lerp(A[0],B[0],f),z=lerp(A[1],B[1],f);p.root.position.set(x,gh(x,z),z);
+    let dr=Math.atan2(B[0]-A[0],B[1]-A[1])-ry;dr=Math.atan2(Math.sin(dr),Math.cos(dr));ry+=dr*Math.min(1,dt*4);p.root.rotation.y=ry;const sw=Math.sin(d*2.6)*.45*k;p.body.position.y=Math.abs(sw)*.06;p.arms.forEach((m,j)=>m.rotation.set(j?-sw*.5:sw*.5,0,(j?1:-1)*.1));p.legs.forEach((m,j)=>m.rotation.x=j?sw:-sw)})})}
  /* 흩어진 탑 조각 */
  [[7.6,9,.6],[-8.5,3.4,.5],[13.5,-8.6,.55],[-16,-8,.6],[16.4,14.6,.5],[-6.4,-13.5,.45],[20,-24,.5],[-22,-19.5,.55]].forEach(([x,z,r],i)=>{const q=slab(r*2.2,r*.5,r*1.7,i+40,i%2?stn2:mos,x,r*.2,z);q.rotation.y=i*1.3;q.rotation.z=(i%3-1)*.12;g.add(q)});
  c.stamp(10,18)})}
