@@ -256,11 +256,11 @@ const SL={x:176,z:315,len:85,H:28,base:6,W:13,gates:[{u:71,v:-4},{u:57,v:4},{u:4
 const slUV=(x,z)=>{const dx=x-SL.x,dz=z-SL.z;return[dx*SL.dx+dz*SL.dz,dz*SL.dx-dx*SL.dz]},slXZ=(u,v)=>[SL.x+SL.dx*u-SL.dz*v,SL.z+SL.dz*u+SL.dx*v];
 {let b=null,bd=1e9;for(const p of PATHS)for(const q of p){const d=Math.hypot(q.x-186,q.z-174);if(d<bd){bd=d;b=q}}addPath([[b.x,b.z,b.h],[188,190,2.4],[190,236,4],[SL.x-SL.dx*17,SL.z-SL.dz*17,SL.base]])};
 /* 적벽 산책길: 동복천 서쪽 강가를 따라 백아산 오르는 길까지 */
-const BLUE={x:5,z:-286,h:5.3},PEACH={x:150,z:37};flats.push({x:BLUE.x,z:BLUE.z,r:22,h:BLUE.h});
+const BLUE={x:5,z:-286,h:5.3},PEACH={x:150,z:37};flats.push({x:BLUE.x,z:BLUE.z,r:31,h:BLUE.h});
 addPath([[8,-196,5.2],[6,-230,5.3],[BLUE.x,BLUE.z+25,BLUE.h]]);
 const WALK_J=PATHS.length;addPath([edge(L.jeokbyeok,281,-80),[281,-80,3.2],[283,-125,4.5],[266,-170,6],[249,-214,8],[226,-212,16],[203,-204,23]]);
 /* 토마토 농장, 흑하랑 상추 농장: 가장 가까운 길에서 들길을 낸다 */
-const TOM={x:-45,z:-150,h:6.9},LET={x:-152,z:-251,h:10.5};[TOM,LET].forEach(F=>{flats.push({x:F.x,z:F.z,r:21,h:F.h});let b=null,bd=1e9;for(const p of PATHS)for(const q of p){const d=Math.hypot(q.x-F.x,q.z-F.z);if(d<bd){bd=d;b=q}}const dx=b.x-F.x,dz=b.z-F.z,l=Math.hypot(dx,dz);F.dx=dx/l;F.dz=dz/l;F.ry=Math.atan2(dx,dz);addPath([[b.x,b.z,b.h],[F.x+dx*.6,F.z+dz*.6,(b.h+F.h)/2],[F.x+F.dx*18,F.z+F.dz*18,F.h]])});
+const TOM={x:-45,z:-150,h:6.9},LET={x:-152,z:-251,h:10.5};TOM.r=30;[TOM,LET].forEach(F=>{flats.push({x:F.x,z:F.z,r:F.r||21,h:F.h});let b=null,bd=1e9;for(const p of PATHS)for(const q of p){const d=Math.hypot(q.x-F.x,q.z-F.z);if(d<bd){bd=d;b=q}}const dx=b.x-F.x,dz=b.z-F.z,l=Math.hypot(dx,dz);F.dx=dx/l;F.dz=dz/l;F.ry=Math.atan2(dx,dz);addPath([[b.x,b.z,b.h],[F.x+dx*.6,F.z+dz*.6,(b.h+F.h)/2],[F.x+F.dx*18,F.z+F.dz*18,F.h]])});
 const onDeck=(x,z)=>{const[lx,lz]=L.seryangji.l(x,z);return Math.abs(lx)<2.55&&lz<-14.7&&lz>-23.1?L.seryangji.h+.34+(lz+15)*.04:null};
 /* 백아산: 건너편 봉우리와 골짜기 */
 const BR={z0:-13,z1:-59,w:1.7,y:L.baegasan.h+.3};
@@ -816,30 +816,61 @@ function cableGo(dir){if(CB.on||CB.dir||tour||PG.on)return;if(pl.riding)setRide(
 function sitToggle(){if(SIT.on){SIT.on=false;$('#sitBtn').textContent='앉기';return}if(tour||SLED.on)return;if(pl.riding)setRide(false);sit({x:pl.x,z:pl.z,ry:pl.head,ground:1})}
 function sit(b){if(tour||SLED.on||(IN.on&&!b.ground))return;$('#sitBtn').textContent='일어나기';if(pl.riding)setRide(false);pl.tx=null;joy.x=joy.y=0;SIT.on=true;SIT.b=b;pl.x=b.x;pl.z=b.z;pl.head=b.ry;pl.speed=0;sfx(440,.18,'triangle',.1,.9);toast(SIT.told++?'잠깐 쉬어 가요':'의자에 앉았어요. 움직이면 일어나요',2400)}
 /* ---------- 농장 직판장 ---------- */
+/* ---------- 농장 체험 학습 게임: 잘 익은 것만 골라 따기 + 배움 퀴즈 ---------- */
+const FARMG={
+ tomato:{t:'토마토 따기 체험',item:'직접 딴 토마토',ripe:'🍅',un:'🟢',rule:'빨갛게 익은 토마토만 따요. 초록 토마토는 아직이에요.',snd:760,
+  facts:['토마토의 빨간색은 라이코펜이라는 성분이에요. 익을수록 많아져요.','토마토는 기름에 살짝 익혀 먹으면 라이코펜이 몸에 더 잘 흡수돼요.','토마토는 줄기가 약해서 지지대에 묶어 키워요.'],
+  quiz:{q:'토마토를 빨갛게 만드는 성분은 무엇일까요?',o:['라이코펜','안토시아닌','엽록소'],a:0}},
+ blue:{t:'블루베리 따기 체험',item:'직접 딴 블루베리',ripe:'🫐',un:'🟢',rule:'진한 보랏빛으로 익은 블루베리만 따요.',snd:900,
+  facts:['블루베리의 보랏빛은 안토시아닌이라는 성분이에요.','열매 겉의 하얀 가루는 과분이라고 해요. 열매가 스스로 만든 보호막이라 신선하다는 표시예요.','블루베리는 다른 과일나무와 달리 산성 흙을 좋아해요.'],
+  quiz:{q:'블루베리 겉의 하얀 가루는 무엇일까요?',o:['농약 자국','열매가 만든 보호막(과분)','설탕'],a:1}},
+ peach:{t:'복숭아 따기 체험',item:'직접 딴 복숭아',ripe:'🍑',un:'🟢',rule:'분홍빛으로 잘 익은 복숭아만 따요. 살살 돌려서 따야 해요.',snd:700,
+  facts:['복숭아는 벌레와 햇볕을 막으려고 열매마다 봉지를 씌워 키워요.','복숭아 껍질의 잔털은 열매를 비와 벌레에게서 지켜 줘요.','복숭아는 쉽게 멍이 들어서 손바닥으로 감싸 살살 돌려 따요.'],
+  quiz:{q:'복숭아 열매에 봉지를 씌우는 까닭은 무엇일까요?',o:['빨리 크라고','벌레와 햇볕을 막으려고','달아지라고'],a:1}},
+ lettuce:{t:'흑하랑 상추 따기 체험',item:'직접 딴 흑하랑 상추',ripe:'🥬',un:'🌱',rule:'손바닥만큼 자란 잎만 따요. 새싹은 더 자라게 두어요.',snd:820,
+  facts:['흑하랑은 전라남도농업기술원에서 만든 검붉은 상추 품종이에요.','상추 줄기의 하얀 즙에는 락투신이라는 성분이 있어요. 흑하랑은 이 성분이 많은 상추로 알려져 있어요.','상추는 겉잎부터 한 장씩 따면 속잎이 계속 자라서 여러 번 거둘 수 있어요.'],
+  quiz:{q:'상추를 오래 여러 번 거두려면 어떻게 딸까요?',o:['뿌리째 뽑는다','속잎부터 딴다','겉잎부터 한 장씩 딴다'],a:2}}};
+function farmGame(k){const F=FARMG[k];if(!F||tour)return;const best=(st.farmBest=st.farmBest||{})[k]||0;
+ openSheet(`<div class="ph"><div style="flex:1"><h2>${F.t}<span class="badge g">체험 학습</span></h2><p>${F.rule}</p></div><button class="x" data-close aria-label="닫기">×</button></div>
+ <div id="fgTop" style="display:flex;gap:10px;align-items:center;margin-top:10px;font-size:17px"><b>남은 시간 <span id="fgT">30</span>초</b><span style="flex:1"></span><b>딴 개수 <span id="fgS">0</span></b></div>
+ <div id="fgGrid" style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:10px auto 0;max-width:min(100%,46vh)">${Array.from({length:16},(_,i)=>`<button data-c="${i}" style="aspect-ratio:1;font-size:30px;border-radius:14px;border:2px solid #d9c9a8;background:#f3ead6;padding:0;touch-action:manipulation"></button>`).join('')}</div>
+ <p id="fgMsg" class="small" style="margin-top:10px;min-height:22px">${best?'내 최고 기록 '+best+'개 · ':''}시작을 누르면 열매가 익기 시작해요.</p>
+ <div class="mapgo" style="margin-top:8px"><button id="fgGo">체험 시작</button></div>`);
+ const G=panel.querySelector('#fgGrid'),cells=[...G.children],S=cells.map(()=>({s:0,t:0})),msg=panel.querySelector('#fgMsg');let score=0,left=30,run=false,iv=null,last=0;
+ const draw=i=>{const c=S[i],b=cells[i];b.textContent=c.s===1?F.un:c.s===2?F.ripe:'';b.style.background=c.s===2?'#ffe9c9':c.s===1?'#e7efd6':'#f3ead6';b.style.transform=c.s===2?'scale(1.04)':''};
+ const end=()=>{run=false;clearInterval(iv);cells.forEach((b,i)=>{S[i].s=0;draw(i);b.disabled=true});const coin=Math.min(30,score*2),q=F.quiz;if(score>best)st.farmBest[k]=score;if(score){st.bag[F.item]=(st.bag[F.item]||0)+score;st.coin+=coin}save();chime();
+  panel.querySelector('#fgTop').innerHTML=`<b>${score}개를 땄어요!${score>best&&best?' 새 기록이에요':''}</b><span style="flex:1"></span><b>엽전 +${coin}냥</b>`;G.style.display='none';
+  msg.innerHTML=`<b>오늘의 배움</b><br>${F.facts.map(x=>'· '+x).join('<br>')}<br><br><b>퀴즈</b> ${q.q}`;msg.style.lineHeight='1.7';
+  panel.querySelector('.mapgo').innerHTML=q.o.map((o,i)=>`<button data-q="${i}">${o}</button>`).join('');panel.querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>{const ok=+b.dataset.q===q.a;if(ok){const first=!(st.farmQ=st.farmQ||{})[k];st.farmQ[k]=1;if(first)st.coin+=10;save();chime();b.style.background='#cfe8c0';toast(first?'정답! 엽전 +10냥':'정답이에요!',2400);panel.querySelectorAll('[data-q]').forEach(x=>x.disabled=true)}else{b.style.background='#f3c9c0';b.disabled=true;sfx(220,.2,'sine',.1,.8);toast('다시 생각해 봐요',1600)}})};
+ cells.forEach((b,i)=>b.onclick=()=>{if(!run)return;const c=S[i];if(c.s===2){score++;c.s=0;c.t=0;panel.querySelector('#fgS').textContent=score;sfx(F.snd,.14,'triangle',.12,1.3);msg.textContent='좋아요! 잘 익은 것만 골라요.'}else if(c.s===1){score=Math.max(0,score-1);c.s=0;panel.querySelector('#fgS').textContent=score;sfx(200,.16,'sine',.1,.8);msg.textContent='아직 안 익었어요. 하나 줄었어요.'}draw(i)});
+ panel.querySelector('#fgGo').onclick=e=>{if(run)return;run=true;e.target.style.display='none';msg.textContent='잘 익은 것만 눌러서 따요!';last=performance.now();
+  iv=setInterval(()=>{if(!panel.contains(G)||!document.getElementById('fgGrid')){clearInterval(iv);return}const now=performance.now(),dt=(now-last)/1000;last=now;left-=dt;panel.querySelector('#fgT').textContent=Math.max(0,Math.ceil(left));
+   S.forEach((c,i)=>{if(c.s){c.t-=dt;if(c.t<=0){if(c.s===1&&c.ripen){c.s=2;c.t=1.5+Math.random()*1.2}else c.s=0;draw(i)}}else if(Math.random()<dt*.42){c.s=1;c.ripen=Math.random()<.72;c.t=.8+Math.random()*1.1;draw(i)}});
+   if(left<=0)end()},100)}}
 function buildFarms(){const g=new THREE.Group(),wd=M(0x9a6a3a),dk=M(0x6b4a2b),ppl=[];
  const stand=(s,x,z,ry,title)=>{const m=stallModel(s);m.position.set(x,gh(x,z),z);m.rotation.y=ry;g.add(m);col(x,z,2.9);const fx=Math.sin(ry),fz=Math.cos(ry),rx=Math.cos(ry),rz=-Math.sin(ry),ic=new THREE.Color(s.items[0].c).getHex();
   [[-3.6,1.2],[3.7,.8],[3.9,2.2]].forEach(([a,b],k)=>{const cx=x+rx*a+fx*b,cz=z+rz*a+fz*b,y=gh(cx,cz);g.add(box(1,.5,.8,wd,cx,y+.25,cz));for(let j=0;j<6;j++)g.add(sph(s.id==='blue'?.11:.17,M(ic),cx-.3+(j%3)*.3,y+.58,cz-.15+Math.floor(j/3)*.3,6,5))});
   const sx=x+rx*-4.6+fx*3.4,sz=z+rz*-4.6+fz*3.4,sg=signPlane([[title,74,'#fff6e4'],['농장에서 바로 팔아요',38,'#ffe9c0']],3,1.1,['#'+new THREE.Color(s.color).getHexString(),'#'+new THREE.Color(s.color).multiplyScalar(.75).getHexString()],'#3a2a1c'),h=new THREE.Group();h.add(box(.14,2.2,.14,dk,-1.4,1.1,0),box(.14,2.2,.14,dk,1.4,1.1,0));sg.position.set(0,1.7,.1);h.add(sg);h.position.set(sx,gh(sx,sz),sz);h.rotation.y=ry;g.add(h);col(sx,sz,1.2);
   ppl.push([x+rx*3+fx*2.6,z+rz*3+fz*2.6,ry+.3,70+ppl.length,0],[x+rx*-1.2+fx*3.6,z+rz*-1.2+fz*3.6,ry+Math.PI,74+ppl.length,2]);
   addSpot({x:x+fx*3.4+rx*1.2,z:z+fz*3.4+rz*1.2,r:3.3,label:title+' 구경하기',fn:()=>openStall(s)})};
- const peach=COUNTY.stalls.find(s=>s.id==='peach'),blue=COUNTY.stalls.find(s=>s.id==='blue'),pick=(x,z,r,label,item,snd)=>addSpot({x,z,r,label,fn:()=>{st.bag[item]=(st.bag[item]||0)+1;save();sfx(snd,.18,'triangle',.12,1.3);toast(item+' '+st.bag[item]+'개째! 장바구니에 담았어요',2400)},color:0xffc9d6});
- {let best=null,bd=1e9;for(const p of PATHS)for(const q of p){const d=Math.hypot(q.x-PEACH.x,q.z-PEACH.z);if(d<bd){bd=d;best=q}}stand(peach,PEACH.x,PEACH.z,Math.atan2(best.x-PEACH.x,best.z-PEACH.z),'복숭아 농장 직판장');pick(150,60,9,'복숭아 따기 체험','직접 딴 복숭아',700);pick(126,80,8,'복숭아 따기 체험','직접 딴 복숭아',700);pick(178,84,8,'복숭아 따기 체험','직접 딴 복숭아',700)}
+ const peach=COUNTY.stalls.find(s=>s.id==='peach'),blue=COUNTY.stalls.find(s=>s.id==='blue'),pick=(x,z,r,label,k)=>addSpot({x,z,r,label,fn:()=>farmGame(k),color:0xffc9d6});
+ {let best=null,bd=1e9;for(const p of PATHS)for(const q of p){const d=Math.hypot(q.x-PEACH.x,q.z-PEACH.z);if(d<bd){bd=d;best=q}}stand(peach,PEACH.x,PEACH.z,Math.atan2(best.x-PEACH.x,best.z-PEACH.z),'복숭아 농장 직판장');pick(150,60,9,'복숭아 따기 체험','peach');pick(126,80,8,'복숭아 따기 체험','peach');pick(178,84,8,'복숭아 따기 체험','peach')}
  stand(blue,BLUE.x,BLUE.z+18,0,'블루베리 농장');
- {const lf=[M(0x3f7a3a,true),M(0x4f8a42,true),M(0x356a34,true)],bb=M(0x3d4a9e),bb2=M(0x5a66c0);for(let r=0;r<5;r++){const x=BLUE.x-11+r*5.5;g.add(box(1.6,.16,26,M(0x7a5a3a,true),x,BLUE.h+.08,BLUE.z-3));for(let k=0;k<9;k++){const z=BLUE.z-15+k*3,y=BLUE.h,s=rr(.85,1.15),b=rock(.95*s,r*9+k,lf[(r+k)%3],x+rr(-.2,.2),y+.85*s,z,1,.85,1);g.add(b);for(let j=0;j<7;j++){const an=j*.9+k,rad=.8*s;g.add(sph(.1,j%2?bb:bb2,x+Math.cos(an)*rad,y+.6+((j*37)%10)/11,z+Math.sin(an)*rad,5,4))}}}
-  for(let k=-5;k<=5;k++){[[BLUE.x+k*3,BLUE.z-18.5],[BLUE.x+k*3,BLUE.z+11.5]].forEach(([x,z])=>{if(Math.abs(k)<1&&z>BLUE.z)return;g.add(box(.14,1,.14,dk,x,BLUE.h+.5,z));if(k<5&&!(k===-1&&z>BLUE.z)&&!(k===0&&z>BLUE.z))g.add(box(3,.1,.08,wd,x+1.5,BLUE.h+.8,z))})}
-  [-16.5,16.5].forEach(x=>{for(let k=0;k<=10;k++){const z=BLUE.z-18.5+k*3;g.add(box(.14,1,.14,dk,BLUE.x+x,BLUE.h+.5,z));if(k<10)g.add(box(.08,.1,3,wd,BLUE.x+x,BLUE.h+.8,z+1.5))}});
-  pick(BLUE.x,BLUE.z-3,12,'블루베리 따기 체험','직접 딴 블루베리',900)}
+ {const lf=[M(0x3f7a3a,true),M(0x4f8a42,true),M(0x356a34,true)],bb=M(0x3d4a9e),bb2=M(0x5a66c0);for(let r=0;r<9;r++){const x=BLUE.x-22+r*5.5;g.add(box(1.6,.16,26,M(0x7a5a3a,true),x,BLUE.h+.08,BLUE.z-3));for(let k=0;k<9;k++){const z=BLUE.z-15+k*3,y=BLUE.h,s=rr(.85,1.15),b=rock(.95*s,r*9+k,lf[(r+k)%3],x+rr(-.2,.2),y+.85*s,z,1,.85,1);g.add(b);for(let j=0;j<7;j++){const an=j*.9+k,rad=.8*s;g.add(sph(.1,j%2?bb:bb2,x+Math.cos(an)*rad,y+.6+((j*37)%10)/11,z+Math.sin(an)*rad,5,4))}}}
+  for(let k=-9;k<=9;k++){[[BLUE.x+k*3,BLUE.z-18.5],[BLUE.x+k*3,BLUE.z+11.5]].forEach(([x,z])=>{if(Math.abs(k)<1&&z>BLUE.z)return;g.add(box(.14,1,.14,dk,x,BLUE.h+.5,z));if(k<9&&!(k===-1&&z>BLUE.z)&&!(k===0&&z>BLUE.z))g.add(box(3,.1,.08,wd,x+1.5,BLUE.h+.8,z))})}
+  [-27.5,27.5].forEach(x=>{for(let k=0;k<=10;k++){const z=BLUE.z-18.5+k*3;g.add(box(.14,1,.14,dk,BLUE.x+x,BLUE.h+.5,z));if(k<10)g.add(box(.08,.1,3,wd,BLUE.x+x,BLUE.h+.8,z+1.5))}});
+  pick(BLUE.x,BLUE.z-3,17,'블루베리 따기 체험','blue')}
  {const soil=M(0x6f5236,true),stk=M(0xb9a27a),house=(o,x,z,len)=>{const h=mesh(new THREE.CylinderGeometry(3.2,3.2,len,14,1,true,Math.PI/2,Math.PI),M(0xeaf2f0),x,0,z);h.rotation.x=Math.PI/2;o.add(h);[-1,1].forEach(e=>{const c=mesh(new THREE.CircleGeometry(3.2,14,0,Math.PI),M(0xdfe9e6),x,0,z+e*len/2);if(e<0)c.rotation.y=Math.PI;o.add(c);o.add(box(1.5,2.1,.12,M(0x8fa7a0),x,1.05,z+e*(len/2+.04)))});for(let k=0;k<=4;k++){const r=mesh(new THREE.TorusGeometry(3.24,.07,5,14,Math.PI),M(0x9aa8a6),x,0,z-len/2+k*len/4);o.add(r)}},
    farm=(F,s,title,fill)=>{const o=new THREE.Group();o.position.set(F.x,gh(F.x,F.z),F.z);o.rotation.y=F.ry;fill(o);g.add(o);const fx=F.dx,fz=F.dz,rx=Math.cos(F.ry),rz=-Math.sin(F.ry);F.w=(a,b)=>[F.x+rx*a+fx*b,F.z+rz*a+fz*b];const[sx,sz]=F.w(8,13);stand(s,sx,sz,F.ry,title);const[hx,hz]=F.w(-13.5,-4);col(hx,hz,3.4);col(...F.w(-13.5,-9),3.4);col(...F.w(-13.5,1),3.4);const[bx,bz]=F.w(0,0);beacon(title,bx,gh(bx,bz)+15,bz)};
   farm(TOM,COUNTY.stalls.find(s=>s.id==='tomato'),'토마토 농장',o=>{const lf=[M(0x3f7a3a,true),M(0x4c8a40,true),M(0x2f6a34,true)],red=M(0xd3392a),org=M(0xe8762c),grn=M(0x8fb84a);house(o,-13.5,-4,16);
-   for(let r=0;r<5;r++){const x=-6.5+r*4;o.add(box(1.5,.18,22,soil,x,.09,-5));for(let k=0;k<8;k++){const z=-15+k*2.8,sc=rr(.9,1.12);o.add(box(.07,2.1,.07,stk,x,1.05,z));o.add(rock(.62*sc,r*8+k,lf[(r+k)%3],x+rr(-.1,.1),1*sc,z,1,1.55,1));for(let j=0;j<6;j++){const an=j*1.05+k+r,rad=.55*sc;o.add(sph(.15,j%5===4?grn:j%3?red:org,x+Math.cos(an)*rad,.45+((j*31+k*7)%10)/7.5,z+Math.sin(an)*rad,6,5))}}}
+   for(let r=0;r<8;r++){const x=-6.5+r*4;o.add(box(1.5,.18,28,soil,x,.09,-6.4));for(let k=0;k<10;k++){const z=-19+k*2.8,sc=rr(.9,1.12);o.add(box(.07,2.1,.07,stk,x,1.05,z));o.add(rock(.62*sc,r*8+k,lf[(r+k)%3],x+rr(-.1,.1),1*sc,z,1,1.55,1));for(let j=0;j<6;j++){const an=j*1.05+k+r,rad=.55*sc;o.add(sph(.15,j%5===4?grn:j%3?red:org,x+Math.cos(an)*rad,.45+((j*31+k*7)%10)/7.5,z+Math.sin(an)*rad,6,5))}}}
    for(let k=0;k<3;k++){o.add(box(.9,.5,.7,wd,3+k*1.1,.25,9));for(let j=0;j<6;j++)o.add(sph(.16,red,2.72+k*1.1+(j%3)*.28,.58,8.85+Math.floor(j/3)*.3,6,5))}});
-  {const[x,z]=TOM.w(1.5,-5);pick(x,z,12,'토마토 따기 체험','직접 딴 토마토',760)}
+  {const[x,z]=TOM.w(7.5,-6.5);pick(x,z,16,'토마토 따기 체험','tomato')}
   farm(LET,COUNTY.stalls.find(s=>s.id==='lettuce'),'흑하랑 상추 농장',o=>{const pu=[M(0x5d3a66,true),M(0x4a2a52,true),M(0x70405f,true)],hrt=M(0x6f9a48,true);house(o,-13.5,-4,16);
    for(let r=0;r<7;r++){const x=-7.5+r*3;o.add(box(1.7,.22,22,soil,x,.11,-5));for(let k=0;k<13;k++){const z=-15.2+k*1.7,sc=rr(.85,1.15);o.add(rock(.52*sc,r*13+k,pu[(r*2+k)%3],x+rr(-.12,.12),.36,z,1,.5,1));o.add(sph(.2*sc,hrt,x,.5,z,6,5))}}
    const sc=new THREE.Group();sc.add(box(.1,2.3,.1,dk,0,1.15,0),box(1.7,.09,.09,dk,0,1.7,0),box(.7,.8,.3,M(0xc9a24a),0,1.45,0),sph(.27,M(0xf0dfc0),0,2.2,0,8,6));const hat=cyl(.02,.5,.3,M(0xc9a24a),0,2.5,0,10);sc.add(hat);sc.position.set(4.5,0,-18.2);o.add(sc);
    for(let k=0;k<3;k++){o.add(box(.9,.5,.7,wd,3+k*1.1,.25,9));for(let j=0;j<4;j++)o.add(rock(.2,k*4+j,pu[j%3],2.75+k*1.1+(j%2)*.45,.6,8.85+Math.floor(j/2)*.3,1,.6,1))}});
-  {const[x,z]=LET.w(1.5,-5);pick(x,z,12,'상추 따기 체험','직접 딴 흑하랑 상추',820)}}
+  {const[x,z]=LET.w(1.5,-5);pick(x,z,12,'상추 따기 체험','lettuce')}}
  scene.add(bake(g));crowd(ppl);beacon('블루베리 농장',BLUE.x,BLUE.h+15,BLUE.z);beacon('복숭아 농장',PEACH.x,gh(PEACH.x,PEACH.z)+15,PEACH.z+12)}
 /* ---------- 전망대 ---------- */
 function buildTower(){{const sg=signPlane([['전망대 올라가는 길',70,'#fff6e4'],['걸어서 3분',38,'#ffe9c0']],3,1.1,['#6b4a2b','#4f3620'],'#3a2a1c'),h=new THREE.Group(),dk=M(0x6b4a2b);h.add(box(.14,2.2,.14,dk,-1.4,1.1,0),box(.14,2.2,.14,dk,1.4,1.1,0));sg.position.set(0,1.7,.1);h.add(sg);h.position.set(121.5,gh(121.5,21),21);h.rotation.y=.5;scene.add(h);col(121.5,21,1.2)}const g=new THREE.Group(),wd=M(0x8a5a36),dk=M(0x5a3a24),st=M(0xb9b4a6,true),H=TW.H,y0=TW.h;
@@ -876,7 +907,7 @@ function treeGeos(){const mk=f=>{const g=new THREE.Group();f(g);return flatGeo(g
   persim:mk(g=>{g.add(cyl(.18,.3,2.6,T,0,1.3,0,6));const l=M(SEASON==='winter'?0x8a7a4a:0x6f9a3a,true),o=M(0xf07a1a,true);blob(g,1.5,0,3.6,0,7,l);blob(g,1.0,1.0,3.1,.2,1,l);for(let i=0;i<9;i++){const a=i*2.4;g.add(sph(.2,o,Math.cos(a)*1.45,3.1+(i%3)*.55,Math.sin(a)*1.45,6,5))}}),
   peach:mk(g=>{g.add(cyl(.14,.24,1.5,T,0,.75,0,6));const l=M(0x6fa84a,true),o=M(0xf6a8a0,true);blob(g,1.25,0,2.3,0,12,l);for(let i=0;i<7;i++){const a=i*2.4;g.add(sph(.2,o,Math.cos(a)*1.15,2.0+(i%3)*.4,Math.sin(a)*1.15,6,5))}})}}
 function scatter(){
- const G=treeGeos(),free=(x,z,pad)=>{for(const f of flats)if(Math.hypot(x-f.x,z-f.z)<f.r+pad)return false;for(const b of basins)if(wd(b,x,z)<b.r+7)return false;const r=rivD(x,z);if(r.d<r.W+5)return false;if(Math.abs(x-PADDY.x)<20&&Math.abs(z-PADDY.z)<19)return false;if(Math.hypot(x-TW.x,z-TW.z)<10)return false;if(Math.hypot(x-LNCH.x,z-LNCH.z)<15)return false;if(Math.abs(x-BLUE.x)<17&&z>BLUE.z-19&&z<BLUE.z+24)return false;if(Math.hypot(x-PEACH.x,z-PEACH.z)<7)return false;{const[u,v]=slUV(x,z);if(u>-30&&u<SL.len+14&&Math.abs(v)<24)return false}return true};
+ const G=treeGeos(),free=(x,z,pad)=>{for(const f of flats)if(Math.hypot(x-f.x,z-f.z)<f.r+pad)return false;for(const b of basins)if(wd(b,x,z)<b.r+7)return false;const r=rivD(x,z);if(r.d<r.W+5)return false;if(Math.abs(x-PADDY.x)<20&&Math.abs(z-PADDY.z)<19)return false;if(Math.hypot(x-TW.x,z-TW.z)<10)return false;if(Math.hypot(x-LNCH.x,z-LNCH.z)<15)return false;if(Math.abs(x-BLUE.x)<29&&z>BLUE.z-19&&z<BLUE.z+24)return false;if(Math.hypot(x-PEACH.x,z-PEACH.z)<7)return false;{const[u,v]=slUV(x,z);if(u>-30&&u<SL.len+14&&Math.abs(v)<24)return false}return true};
  const bins={};const put=(kind,x,z,s,tint)=>{const key=kind+'|'+Math.floor((x+500)/250)+'|'+Math.floor((z+500)/250);(bins[key]=bins[key]||[]).push([x,z,s,tint])};
  const pal=SP.leaf.map(c=>new THREE.Color(c)),pine=new THREE.Color(0x2f6a3f),white=new THREE.Color(0xffffff);
  let n=0,guard=0;while(n<1050&&guard++<20000){const x=rr(-470,470),z=rr(-470,470),R=Math.hypot(x,z);if(R>475||!free(x,z,5))continue;const d=pathD(x,z);if(d<7)continue;
@@ -1726,7 +1757,7 @@ fontOK.then(()=>{
  window.__ok=true;requestAnimationFrame(t=>{last=t;frame(t);$('#loading').classList.add('off')});
  $('#introGo').onclick=()=>{started=true;$('#intro').classList.add('off');['#hud','#joy','#side','#tip'].forEach(s=>$(s).hidden=false);camYaw=Math.PI;updateCam(1,true);sfx(523,.3,'triangle',.14);setTimeout(()=>$('#tip').style.opacity=0,7000);
   if(!st.seen){st.seen=true;save();setTimeout(()=>toast('문 옆 대여소에서 탈것을 골라 보세요',3200),1200)}};
- window.__dbg={busRoute,liveWx,colliders,GOAT,SU,HALL,openInfo,get sun(){return sun},get hemi(){return hemi},scene,WX,setWx,CB,cableGo,LNCH,LAND,LM,PG,pgStart,pgSpot,openBoat,BOAT,RES,openResort,BJ,bungee,me,FS,fishStart,fishPress,fishEnd,fishSpot,SAYS,get ANIM(){return ANIM},brY,surfY,towerGo,TW,wave,sitToggle,sit,SIT,get benches(){return window.__dbg_b},PATHS,blocked,groundY,startSled,SLED,SL,slXZ,MOBILE,BRG,RIV,PADDY,gh,pathD,rivD,openWish,env,openTree,enterShop,leaveShop,openItem,openBag,IN,COUNTY,startTour,openBus,get tour(){return tour},pickVeh,pl,goTo,setRide,rentBike,L,openStall,openLandmark,openBook,openMap,renderer,st,setT:i=>{todI=i},cam:(y,p)=>{camYaw=y;if(p!=null)camPitch=p;dragT=99}};
+ window.__dbg={farmGame,busRoute,liveWx,colliders,GOAT,SU,HALL,openInfo,get sun(){return sun},get hemi(){return hemi},scene,WX,setWx,CB,cableGo,LNCH,LAND,LM,PG,pgStart,pgSpot,openBoat,BOAT,RES,openResort,BJ,bungee,me,FS,fishStart,fishPress,fishEnd,fishSpot,SAYS,get ANIM(){return ANIM},brY,surfY,towerGo,TW,wave,sitToggle,sit,SIT,get benches(){return window.__dbg_b},PATHS,blocked,groundY,startSled,SLED,SL,slXZ,MOBILE,BRG,RIV,PADDY,gh,pathD,rivD,openWish,env,openTree,enterShop,leaveShop,openItem,openBag,IN,COUNTY,startTour,openBus,get tour(){return tour},pickVeh,pl,goTo,setRide,rentBike,L,openStall,openLandmark,openBook,openMap,renderer,st,setT:i=>{todI=i},cam:(y,p)=>{camYaw=y;if(p!=null)camPitch=p;dragT=99}};
 }).catch(e=>{console.error(e);$('#loading').textContent='마을을 짓다가 문제가 생겼어요. 새로고침해 주세요'});
 </script>
 </body>
