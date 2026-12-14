@@ -1239,8 +1239,8 @@ function buildUnjusa(){const a=L.unjusa;a.beaconH=18;site(a,(g,c)=>{const stn=M(
   b.position.set(x,o.y||0,z);b.rotation.set(o.lean==null?-.07:o.lean,ry,0,'YXZ');g.add(b);if(!o.nocol)c.col(x,z,w*.6)};
  const cairn=(x,z,s=1)=>{const y0=c.gy(x,z);let y=0;for(let i=0;i<5;i++){const r=(.34-i*.055)*s;const q=rock(r,x*3+z+i,[stn,stn2,stn3,mos][i%4],x+((i*37)%5-2)*.02,y0+y+r*.7,z,1,.7,1);g.add(q);y+=r*1.25}};
  /* ---- 골짜기 가운데 줄: 구층석탑, 칠층석탑, 석조불감, 원형다층석탑 ---- */
- g.add(rock(2.7,91,rk,-2,.15,13,1.3,.3,1.15));pagoda(9,-2,13,1.4,'sq',4,.5);pagoda(7,-2,5.4,1.05,'sq',2);pagoda(7,-2.4,-1.8,1,'sq',1);pagoda(6,-2,-17.4,1.25,'round');
- pagoda(7,-12,9.5,1.05,'sq',1);pagoda(7,10.5,-3,.95,'sq',3);pagoda(4,9.6,-17.4,.85,'sq');pagoda(4,-14,-13,.95,'sq');pagoda(3,-17,15,.85,'sq',1);pagoda(5,17,11,.95,'sq');pagoda(5,-9,21,.8,'round');
+ g.add(rock(2.7,91,rk,-2,.15,15.5,1.3,.3,1.15));pagoda(9,-2,15.5,1.4,'sq',4,.5);pagoda(7,-3,3.6,1.05,'sq',2);pagoda(7,-10,0,.95,'sq',1);pagoda(6,-2,-17.4,1.25,'round');
+ pagoda(7,-15.5,11,1.05,'sq',1);pagoda(7,14,-2.5,.95,'sq',3);pagoda(4,9.6,-17.4,.85,'sq');pagoda(4,-13.5,-14,.95,'sq');pagoda(3,-21,19,.85,'sq',1);pagoda(5,19.5,9,.95,'sq');pagoda(5,15,23,.8,'round');
  /* 석조불감: 돌집 안에 등을 맞댄 두 부처 */
  {const s=new THREE.Group();s.add(slab(6.2,.5,5.2,21,stn2,0,.25,0),slab(5.2,.4,4.2,22,stn,0,.7,0));[-2,2].forEach(x=>s.add(slab(.5,3,3.2,x+30,stn3,x,2.4,0)));[[-2,-1.6],[2,-1.6],[-2,1.6],[2,1.6]].forEach(([x,z])=>s.add(box(.6,3,.46,stn,x,2.4,z)));s.add(box(3.6,3,.36,stn,0,2.4,0),box(5,.36,4,stn2,0,4.08,0));
   const r=mesh(rough(new THREE.CylinderGeometry(1.5,4.1,1.5,4,1),.07,1,3),stn2,0,5,0);r.rotation.y=Math.PI/4;r.scale.z=.82;s.add(r,box(3.2,.34,.5,stn,0,5.9,0));[-1,1].forEach(k=>s.add(box(.3,.5,.5,stn3,k*1.6,6,0)));s.position.set(-2,0,-9);g.add(s);c.col(-2,-9,3.4);
@@ -1251,7 +1251,7 @@ function buildUnjusa(){const a=L.unjusa;a.beaconH=18;site(a,(g,c)=>{const stn=M(
  {g.add(rock(5.4,21,rk2,29.2,2,-6.5,.9,1,1),rock(3.8,22,rk,28,1.4,-14.5,.9,.85,1),slab(6,.6,3.4,8,rk,24.8,5,-7));c.col(29.2,-6.5,5);c.col(28,-14.5,3.4);
   buddha(22.2,-6.9,3.8,-Math.PI/2,true,{gwang:1});[[22,-3.1,2.8],[22.3,-10.5,3],[22.2,-13.5,2.2],[22.8,-.6,2]].forEach(([x,z,h],i)=>buddha(x,z,h,-Math.PI/2+(i%2?.12:-.1)))}
  {g.add(rock(3.4,31,rk,-11,1.3,25.5,1.2,.8,.8));c.col(-11,25.5,3);[[-12.6,22.6,2.1],[-10.6,22.4,2.6],[-8.8,22.9,1.7]].forEach(([x,z,h],i)=>buddha(x,z,h,.1-i*.12,i===1))}
- buddha(15,20,1.9,-.5,true);buddha(-4,-22.6,1.6,.2);buddha(18.4,14,2.2,-1.2);buddha(-16.5,-23.6,2,.9,true);
+ buddha(15,20,1.9,-.5,true);buddha(-4,-22.6,1.6,.2);buddha(24.5,15,2.2,-1.2);buddha(-16.5,-23.6,2,.9,true);
  /* 마애여래좌상: 대웅전 뒤 벼랑에 새긴 부처 */
  {const m=new THREE.Group();m.add(rock(6,41,rk2,0,3,-4.7,1.3,1.1,.6),slab(7,7.4,.8,9,rk,0,3.7,-.3));const r=1,y=5;const hd=cyl(r,r,.2,stn3,0,y,.16,14);hd.rotation.x=Math.PI/2;hd.scale.y=1;m.add(hd);face(m,r,y,.3);const hl=cyl(1.9,1.9,.1,stn2,0,y,.1,16);hl.rotation.x=Math.PI/2;m.add(hl,box(3.4,2.6,.16,stn3,0,2.9,.14),box(4.6,.9,.16,stn3,0,1.2,.14));[-1,1].forEach(s=>{const v=box(2.2,.06,.04,ln,s*.7,3.3,.24);v.rotation.z=s*.7;m.add(v)});m.add(box(2.6,.06,.04,ln,0,2.2,.24),box(4,.06,.04,ln,0,1.4,.24));m.position.set(32,c.gy(32,-37)-.3,-37);m.rotation.y=-1.7;g.add(m);c.col(33.5,-37,5)}
  /* ---- 대웅전 마당: 석축, 돌계단, 석등, 지장전, 범종각 ---- */
@@ -1286,7 +1286,7 @@ function buildUnjusa(){const a=L.unjusa;a.beaconH=18;site(a,(g,c)=>{const stn=M(
   wa:{t:'와불',b:'전남 유형문화유산',s:'나란히 누운 두 부처님',p:['길이 12m, 너비 10m의 너른 바위에 두 부처님이 나란히 새겨져 있어요. 정식 이름은 와형 석조여래불이에요.','하룻밤 사이에 천불천탑을 세우려다 새벽닭이 울어 이 부처님을 일으켜 세우지 못했다는 전설이 있어요. 와불이 일어나는 날 새로운 세상이 열린다고 해요.']}};
  const mark=(k,x,z,ry=0,sub)=>{const o=INFO[k],y=c.gy(x,z),sg=signPlane([[o.t,o.t.length>6?62:84,'#fff6e4'],[sub||o.s,34,'#ffe2a8']],2.5,1),pb=new THREE.Group();pb.add(cyl(.09,.1,2,M(0x6b4a2b),0,1,0,6));sg.position.set(0,2,.08);pb.add(sg);pb.position.set(x,y,z);pb.rotation.y=ry;g.add(pb);
   const[X,Z]=a.w(x+Math.sin(ry)*1.7,z+Math.cos(ry)*1.7);addSpot({x:X,z:Z,r:2.4,label:o.t+' 이야기',fn:()=>openInfo(o),color:0xe6d6a8})};
- mark('gu',2.6,13.6,1.2);mark('gam',2.6,-8.2,1.3);mark('won',-6.4,-17.6,.9);mark('gwang',18.6,-10.4,-1.3);mark('bal',10.4,-37.4,.5);
+ mark('gu',2.6,16,1.2);mark('gam',2.6,-8.2,1.3);mark('won',-6.4,-17.6,.9);mark('gwang',18.6,-10.4,-1.3);mark('bal',10.4,-37.4,.5);
  /* 대웅전 뒤 동쪽: 발형다층석탑 */
  pagoda(4,14,-39.5,1.05,'bowl',0,c.gy(14,-39.5));
  mark('ma',26.6,-34.4,-1.9);
@@ -1299,7 +1299,7 @@ function buildUnjusa(){const a=L.unjusa;a.beaconH=18;site(a,(g,c)=>{const stn=M(
  {const x=-33.6,z=-30.7,y=c.gy(x,z);const sh=mesh(rough(new THREE.SphereGeometry(1,14,8),.05,1.1,71),rk,x,y+.15,z);sh.scale.set(5.6,1.25,4.2);sh.rotation.y=.7;g.add(sh,rock(1.5,72,rk2,x-4.6,y+.5,z+3.9,1.2,.6,.9));c.col(x,z,4.4);
   for(let k=0;k<7;k++){const an=k*.9,l=box(2.2,.05,.07,ln,x+Math.cos(an)*1.6,y+1.34,z+Math.sin(an)*1.2);l.rotation.y=an*1.7;g.add(l)}
   pagoda(7,x+1.2,z-.9,.8,'sq',1,y+1.25);pagoda(5,x-2.2,z+1.3,.62,'sq',0,y+1.15);mark('geo',-37.2,-26.2,1.9)}
- [[-30.5,-22.8,1.7,2.6],[-39.6,-21.6,1.5,2.2],[-44.4,-24.6,1.9,1.4]].forEach(([x,z,h,ry])=>buddha(x,z,h,ry,false,{y:c.gy(x,z)}));
+ [[-31,-26,1.7,2.6],[-36.2,-17.4,1.5,2.2],[-44.4,-24.6,1.9,1.4]].forEach(([x,z,h,ry])=>buddha(x,z,h,ry,false,{y:c.gy(x,z)}));
  /* 칠성바위: 북두칠성 모양 돌 일곱과 칠층석탑 */
  [[0,0,1.25],[2,.7,1.05],[3.8,.5,1.15],[5.6,1.4,1],[6.2,3.4,1.05],[8.4,4,1.2],[8.8,2,.95]].forEach(([x,z,r],i)=>{const px=-57+x*.98,pz=-10.4-z*.98;g.add(mesh(rough(new THREE.CylinderGeometry(r,r*1.05,.42,16,1),.04,1.2,i),i%2?stn:stn3,px,c.gy(px,pz)+.22,pz));c.col(px,pz,r*.8)});
  pagoda(7,-46.6,-16.4,.8,'sq',1,c.gy(-46.6,-16.4));mark('chil',-49,-7.4,2.6);
@@ -1325,18 +1325,15 @@ function buildUnjusa(){const a=L.unjusa;a.beaconH=18;site(a,(g,c)=>{const stn=M(
     P.position.set(x,y,z);P.rotation.y=ry;g.add(P);c.col(x-ux*sl/4,z-uz*sl/4,.75);c.col(x+ux*sl/4,z+uz*sl/4,.75)}}};
   wall([[-4.2,26.8],[-7,29.6],[-15,29.6],[-23,25.2]]);wall([[4.2,26.8],[7,29.6],[15,29.6],[23,25.2]]);
   wall([[-13.8,-21.6],[-13.8,-36.6],[13.8,-36.6],[13.8,-21.6]],1.6);
-  wall([[-25,-15],[-30.6,-17.4]],1.2);wall([[17.6,-20],[23.6,-28.4]],1.2);
   /* 둘레 담 한 바퀴: 일주문 옆 담에서 이어져 대웅전 마당 담까지. 동문·서문과 산길 쪽문은 비워 둠 */
   {const R=34.2,D=Math.PI/180,arc=(t0,t1)=>{const n=Math.max(1,Math.round(Math.abs(t1-t0)/4)),p=[];for(let k=0;k<=n;k++){const t=(t0+(t1-t0)*k/n)*D;p.push([R*Math.sin(t),R*Math.cos(t)])}return p};
-   [[42.4,73.4],[86.6,138.6],[150,156.2]].forEach(([a0,a1])=>wall(arc(a0,a1),1.5));wall([[R*Math.sin(156.2*D),R*Math.cos(156.2*D)],[13.8,-31.3]],1.5);
-   [[-42.4,-73.9],[-87.1,-119.2],[-130.6,-156.2]].forEach(([a0,a1])=>wall(arc(a0,a1),1.5));wall([[R*Math.sin(-156.2*D),R*Math.cos(-156.2*D)],[-13.8,-31.3]],1.5);
+   wall(arc(42.4,73.4),1.5);wall([[34.1,2],[40,-8],[44.5,-30],[45,-52],[41,-62.5],[29,-63.5],[20,-52],[9,-46.5],[6,-37.2]],1.5);
+   wall(arc(-42.4,-73.9),1.5);wall([[-34.2,-1.7],[-45,-2.6],[-62,-4.5],[-68.5,-20],[-69,-45],[-63,-54.5],[-50,-55],[-38,-49],[-25,-44.5],[-14.4,-37.2]],1.5);
    const rd=M(0x8a3a24),gn=M(0x2f7a5a);[[80,'東門'],[-80.5,'西門']].forEach(([t,nm])=>{const gt=new THREE.Group(),x=R*Math.sin(t*D),z=R*Math.cos(t*D);
     [-3.3,3.3].forEach(px=>{gt.add(cyl(.46,.52,.5,stn2,px,.25,0,10),cyl(.28,.32,3.9,rd,px,2.4,0,10));const[cx,cz]=[x+Math.cos(t*D)*px,z-Math.sin(t*D)*px];c.col(cx,cz,.75)});
     gt.add(box(7.4,.34,.5,gn,0,4.1,0),box(7.4,.2,.6,rd,0,4.38,0),box(6.8,.26,.44,M(0xe2a03a),0,3.76,0));const r=giwaRoof(1.3,.56,.85);r.position.y=4.45;gt.add(r);
     [-1,1].forEach(sg=>{const p=signPlane([[nm,150,'#f6e7c4']],1.7,.75,['#3a2616','#2a1a0e'],'#c9a35a');p.position.set(0,3.2,sg*.3);if(sg<0)p.rotation.y=Math.PI;gt.add(p)});
-    gt.position.set(x,0,z);gt.rotation.y=t*D;g.add(gt)});
-   /* 산길 쪽문: 돌기둥 한 쌍 */
-   [[144.3,3.1],[-124.9,3.1]].forEach(([t,hw])=>[-1,1].forEach(sg=>{const tt=(t+sg*hw/R/D)*D,x=R*Math.sin(tt),z=R*Math.cos(tt);g.add(slab(.7,2.1,.7,t+sg,stn,x,1.05,z),slab(.95,.22,.95,t+sg+3,stn2,x,2.2,z),sph(.2,stn3,x,2.48,z,6,5));c.col(x,z,.6)}))}}
+    gt.position.set(x,0,z);gt.rotation.y=t*D;g.add(gt)});}}
  /* 스님 두 분 */
  {const mk={shirt:0x8d8d88,pants:0x7c7c78,hat:0,hair:0xd9bfa4,vest:0x7a4a2a};[[-3.4,-20.4,.25,'스님'],[6.8,-10.6,-1.1,'스님']].forEach(([x,z,r,n])=>{const[X,Z]=a.w(x,z);npc(mk,X,Z,a.rot+r,n)})}
  /* 흩어진 탑 조각 */
