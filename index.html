@@ -1412,16 +1412,44 @@ function buildBaegasan(){const a=L.baegasan;a.beaconH=22;site(a,(g,c)=>{const w1
  [[-14,-4,13,5],[-17,-12,17,6],[13,-2,11,4.6],[17,-10,15,5.6],[-12,8,9,4.4],[14,9,8,4],[-9,-58,10,4],[11,-60,13,5],[-15,-70,16,6],[15,-72,12,5],[0,-87,18,7],[-9,-82,11,4.5],[9,-83,10,4]].forEach((p,i)=>spire(...p,i+2));
  for(let i=0;i<10;i++){const an=i/10*6.283,x=Math.cos(an)*13.5,z=Math.sin(an)*13.5;if(Math.abs(x)<4)continue;g.add(rock(rr(1,2),i+9,i%2?w1:w2,clr(x,z),.5,z,1,.7,1))}
  for(let i=0;i<8;i++){const an=i/8*6.283,x=Math.cos(an)*11,z=-71+Math.sin(an)*11;if(Math.abs(x)<4&&z>-71)continue;g.add(rock(rr(1,1.8),i+19,i%2?w1:w2,clr(x,z),.5,z,1,.7,1))}
- /* 구름다리 */
- const Z0=BR.z0,Z1=BR.z1,Lb=Z0-Z1,dy=.3;[Z0,Z1].forEach(z=>{const e=z===Z0?1:-1;g.add(box(5,10,6.4,w3,0,dy-.13-5,z+e*.9),box(5.4,.5,6.8,w2,0,dy-.4,z+e*.9));for(let k=0;k<4;k++)g.add(box(3.2,.12,.68,k%2?M(0xb98a5a):M(0xa97a48),0,dy-.06,z+e*(.4+k*.8)));g.add(box(3.6,.1,1.6,w2,0,dy-.2,z+e*4.2));const rp=box(3.2,.1,1.5,M(0xa97a48),0,dy-.2,z+e*3.9);rp.rotation.x=-e*.2;g.add(rp)});
- for(let i=0;i<Math.round(Lb/.8);i++){const z=Z0-.4-i*.8;if(z<-33&&z>-39)continue;g.add(box(3.2,.12,.68,i%2?M(0xb98a5a):M(0xa97a48),0,dy-.06,z))}
- const gl=box(3.2,.1,6,new THREE.MeshStandardMaterial({color:0x9fe0f0,transparent:true,opacity:.72,roughness:.15,metalness:.1}),0,dy-.06,-36);g.add(gl);for(let k=0;k<=6;k++)g.add(box(3.2,.14,.1,steel,0,dy-.02,-33+(-k)));g.add(box(.1,.14,6,steel,0,dy-.02,-36));g.add(box(.12,.16,6,steel,-1.6,dy-.04,-36),box(.12,.16,6,steel,1.6,dy-.04,-36));
- [-1.55,1.55].forEach(x=>{g.add(box(.14,.2,Lb,steel,x,dy-.16,(Z0+Z1)/2));
-  [Z0,Z1].forEach(z=>{g.add(box(.36,7.4,.36,steel,x,3.7,z));g.add(box(.5,.3,.5,red,x,7.5,z));g.add(tube([x,7.3,z],[x*1.6,0,z+(z===Z0?5:-5)],.05,M(0x8a8f96)))});
-  const pts=[];for(let i=0;i<=24;i++){const t=i/24;pts.push(new THREE.Vector3(x,1.25+6*Math.pow(2*t-1,2),lerp(Z0,Z1,t)))}g.add(mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),40,.07,6),M(0x8a8f96)));
-  g.add(tube([x,1.25,Z0],[x,1.25,Z1],.045,steel));g.add(tube([x,.75,Z0],[x,.75,Z1],.03,steel));
-  for(let i=1;i<21;i++){const t=i/21,z=lerp(Z0,Z1,t),top=1.25+6*Math.pow(2*t-1,2);g.add(tube([x,dy,z],[x,top,z],.025,M(0x8a8f96),4))}});
- [Z0,Z1].forEach(z=>g.add(box(3.6,.3,.36,red,0,7.2,z)));
+ /* 구름다리: 철판 바닥, 강화유리 조망창 3곳, 철망 난간, 주탑과 케이블 */
+ const Z0=BR.z0,Z1=BR.z1,Lb=Z0-Z1,dy=.3,pl1=M(0x9aa1a8),pl2=M(0x868d95),cab=M(0x8a8f96),dk=M(0x4f555c),conc=M(0xb9b6ac,true);
+ [Z0,Z1].forEach(z=>{const e=z===Z0?1:-1;g.add(box(5,10,6.4,w3,0,dy-.13-5,z+e*.9),box(5.4,.5,6.8,w2,0,dy-.4,z+e*.9));for(let k=0;k<4;k++)g.add(box(3.2,.12,.68,k%2?pl1:pl2,0,dy-.06,z+e*(.4+k*.8)));g.add(box(3.6,.1,1.6,w2,0,dy-.2,z+e*4.2));const rp=box(3.2,.1,1.5,pl2,0,dy-.2,z+e*3.9);rp.rotation.x=-e*.2;g.add(rp)});
+ for(let i=0;i<Math.round(Lb/.8);i++){const z=Z0-.4-i*.8;if(z<-31.4&&z>-41)continue;g.add(box(3.2,.12,.72,i%2?pl1:pl2,0,dy-.06,z),box(3.2,.03,.05,dk,0,dy+.005,z+.4))}
+ {const glm=new THREE.MeshStandardMaterial({color:0x9fe0f0,transparent:true,opacity:.6,roughness:.12,metalness:.1});[-1.125,1.125].forEach(x=>g.add(box(.95,.12,9.6,pl1,x,dy-.06,-36.2)));[[-31.65,.5],[-34.6,1],[-37.8,1],[-40.75,.5]].forEach(([z,l])=>g.add(box(1.3,.12,l,pl2,0,dy-.06,z)));
+  [-33,-36.2,-39.4].forEach(z=>{g.add(box(1.3,.08,2.2,glm,0,dy-.05,z));[-.65,.65].forEach(x=>g.add(box(.07,.15,2.2,steel,x,dy-.03,z)));[-1.1,1.1].forEach(q=>g.add(box(1.37,.15,.07,steel,0,dy-.03,z+q)))})}
+ /* 바닥 밑 보강 거더와 가로보 */
+ [-.9,.9].forEach(x=>g.add(box(.12,.32,Lb,dk,x,dy-.3,(Z0+Z1)/2)));for(let z=Z0-1.2;z>Z1;z-=2.4)g.add(box(3.3,.16,.12,dk,0,dy-.24,z));
+ [-1.55,1.55].forEach(x=>{const sx=Math.sign(x);g.add(box(.14,.2,Lb,steel,x,dy-.16,(Z0+Z1)/2));
+  [Z0,Z1].forEach(z=>{const e=z===Z0?1:-1;g.add(box(.36,7.4,.36,steel,x,3.7,z),box(.9,.7,.9,conc,x,.2,z),box(.5,.3,.5,red,x,7.5,z),sph(.16,red,x,7.85,z,8,6));g.add(tube([x,7.3,z],[x*1.6,0,z+e*5],.05,cab),tube([x,4.6,z],[x*1.9,0,z+e*3.4],.035,cab),box(1,.8,1.3,conc,x*1.6,.05,z+e*5.2))});
+  const pts=[];for(let i=0;i<=24;i++){const t=i/24;pts.push(new THREE.Vector3(x,1.25+6*Math.pow(2*t-1,2),lerp(Z0,Z1,t)))}g.add(mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),40,.07,6),cab));
+  /* 난간: 손잡이 3줄, 기둥, 철망 */
+  [1.25,.85,.45].forEach((y,k)=>g.add(tube([x,y,Z0],[x,y,Z1],k?.028:.05,steel)));for(let z=Z0-1.15;z>Z1;z-=2.3)g.add(box(.07,1.05,.07,steel,x,dy+.5,z));
+  g.add(box(.02,.86,Lb,new THREE.MeshStandardMaterial({color:0xcfd5da,transparent:true,opacity:.2,roughness:.5,depthWrite:false}),x,.8,(Z0+Z1)/2));
+  for(let i=1;i<21;i++){const t=i/21,z=lerp(Z0,Z1,t),top=1.25+6*Math.pow(2*t-1,2);if(top>1.4)g.add(tube([x,1.25,z],[x,top,z],.025,cab,4))}
+  /* 바람막이 케이블 */
+  const wp=[];for(let i=0;i<=16;i++){const t=i/16,k=Math.sin(Math.PI*t);wp.push(new THREE.Vector3(x+sx*3.2*k,dy-.3-2.6*k,lerp(Z0,Z1,t)))}g.add(mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(wp),32,.04,5),cab));
+  for(let i=2;i<=14;i+=2){const t=i/16,k=Math.sin(Math.PI*t),z=lerp(Z0,Z1,t);g.add(tube([x,dy-.3,z],[x+sx*3.2*k,dy-.3-2.6*k,z],.02,cab,4))}});
+ [Z0,Z1].forEach(z=>{g.add(box(3.6,.3,.36,red,0,7.2,z),box(3.3,.22,.3,steel,0,4.5,z));[-1,1].forEach(sg=>{const d=tube([-1.5*sg,4.6,z],[1.5*sg,7.1,z],.04,steel,4);g.add(d)});
+  const sp=signPlane([['백아산 하늘다리',64,'#ffffff'],['해발 756m',40,'#ffe2a8']],2.6,.8,['#7e2414','#5c1a0e'],'#f2d06a');sp.position.set(0,5.75,z+(z===Z0?.22:-.22));if(z!==Z0)sp.rotation.y=Math.PI;g.add(sp)});
+ /* ---- 마당바위(건너기 전)와 절터바위(건너편) ---- */
+ {const wdk=M(0x8a5a36),gr1=M(0x4c7a3c,true),az=[M(0xe86f9a,true),M(0xd94f86,true),M(0xf29ab8,true)];
+  [[-6.4,-7.6,'마당바위',.5],[6.6,-62.5,'절터바위',-.5]].forEach(([x,z,nm,ry])=>{const p=new THREE.Group();p.add(slab(1.9,1.25,.7,x+z,M(0x8d8a80,true),0,.62,0));const sg=signPlane([[nm,110,'#2b1d12']],1.5,.62,['#d2cec1','#bab6a9'],null);sg.position.set(0,.72,.37);p.add(sg);p.position.set(x,0,z);p.rotation.y=ry;g.add(p);c.col(x,z,1.1)});
+  /* 조망 안내판과 망원경 */
+  {const b=new THREE.Group();[-1.7,1.7].forEach(x=>b.add(cyl(.08,.09,1.5,wdk,x,.75,0,6)));const sg=signPlane([['마당바위에서 보이는 산',50,'#fff6e4'],['무등산 · 모후산 · 조계산 · 통명산',40,'#ffe2a8']],3.8,1.05);sg.position.set(0,1.45,0);sg.rotation.x=-.5;b.add(sg);b.position.set(8.4,0,-3.2);b.rotation.y=-1.25;g.add(b);c.col(8.4,-3.2,1.5);
+   const t=new THREE.Group();t.add(cyl(.09,.14,1.3,steel,0,.65,0,8),cyl(.2,.2,.1,dk,0,1.32,0,8));const hd=cyl(.16,.2,.75,M(0x3d6fb6),0,1.52,0,10);hd.rotation.x=Math.PI/2;hd.rotation.z=0;t.add(hd,cyl(.21,.21,.08,dk,0,1.52,.38,10));t.children[3].rotation.x=Math.PI/2;t.position.set(7.2,0,-7.4);t.rotation.y=-1.9;g.add(t);c.col(7.2,-7.4,.5)}
+  /* 밧줄 난간 */
+  [[0,0,12.4],[0,-71,10.2]].forEach(([cx,cz,R],q)=>{let prev=null;for(let k=0;k<=16;k++){const an=k/16*6.283,x=cx+Math.cos(an)*R,z=cz+Math.sin(an)*R;if(Math.abs(x)<5){prev=null;continue}const y=c.gy(x,z);g.add(cyl(.08,.1,1.2,wdk,x,y+.6,z,6));if(prev)g.add(tube([prev[0],prev[1]+1.05,prev[2]],[x,y+1.05,z],.03,M(0xd8c9a0),4),tube([prev[0],prev[1]+.6,prev[2]],[x,y+.6,z],.03,M(0xd8c9a0),4));prev=[x,y,z]}});
+  /* 철쭉과 바위틈 소나무 */
+  [[-9.5,3],[-10.5,-6],[10,2.4],[9.2,8.6],[-7.4,9.6],[-8.6,-63.6],[-9.4,-74],[8.8,-76.4],[9.6,-65.4],[0.5,-80]].forEach(([x,z],i)=>{const y=c.gy(x,z);for(let k=0;k<3;k++){const ox=((i*7+k*5)%5-2)*.42,oz=((i*3+k*7)%5-2)*.42,r=.5+((i+k)%3)*.14;const b=sph(r,k===2?gr1:az[(i+k)%3],x+ox,y+r*.55,z+oz,7,5);b.scale.y=.72;g.add(b)}});
+  [[-10.6,-1,.5],[10.8,5.6,-.6],[-10,-68.6,.4],[10.4,-70.6,-.5]].forEach(([x,z,ln],i)=>{const y=c.gy(x,z),tr=M(0x5a3f2a),pg=M(0x2f5d3a,true);g.add(tube([x,y,z],[x+ln*1.2,y+1.9,z+.3],.16,tr,6),tube([x+ln*1.2,y+1.9,z+.3],[x+ln*2.6,y+2.7,z-.2],.11,tr,6));[[1.4,2.3,.2,1.5],[2.7,3,-.2,1.3],[.4,2.9,.5,1]].forEach(([dx,dyy,dz,r])=>{const b=sph(r,pg,x+ln*dx,y+dyy,z+dz,7,5);b.scale.y=.38;g.add(b)})});
+  /* 쉼터 평상 */
+  {const p=new THREE.Group();p.add(box(2.6,.14,1.5,wdk,0,.5,0));[[-1.2,-.6],[1.2,-.6],[-1.2,.6],[1.2,.6]].forEach(([x,z])=>p.add(box(.12,.5,.12,wdk,x,.25,z)));p.position.set(-7.6,0,3.6);p.rotation.y=.6;g.add(p);c.col(-7.6,3.6,1.3)}
+  /* 하늘다리 이야기 */
+  {const[X,Z]=a.w(4.4,-10.2);addSpot({x:X,z:Z,r:2.2,label:'하늘다리 이야기',fn:()=>openInfo({t:'백아산 하늘다리',b:'해발 756m',s:'마당바위와 절터바위를 잇는 산악 현수교',p:['2013년에 놓인 길이 66m, 폭 1.2m의 현수교예요. 해발 756m 높이에서 마당바위와 절터바위 두 봉우리를 이어요.','다리 가운데에는 강화유리 조망창이 세 곳 있어서 발아래 절벽을 내려다볼 수 있어요.','마당바위에 서면 무등산, 모후산, 조계산이 한눈에 들어와요. 석회암 능선이 흰 거위 떼 같아서 산 이름이 백아산이에요.']}),color:0xe6d6a8})}
+  /* 골짜기 운해 */
+  {const n=12,cm=new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.42,depthWrite:false}),im=new THREE.InstancedMesh(new THREE.SphereGeometry(1,10,7),cm,n),D=new THREE.Object3D(),C=[];for(let k=0;k<n;k++)C.push([((k*37)%23-11)*2.6,-11-((k*13)%7)*1.5,-18-((k*29)%36),5+((k*17)%5)*1.3,k*1.7]);im.userData.keep=1;im.frustumCulled=false;g.add(im);
+   updaters.push(t=>{const near=Math.hypot(pl.x-a.pos[0],pl.z-a.pos[1])<330&&!IN.on;im.visible=near;if(!near)return;cm.opacity=.3+(env.mist||0)*.3;C.forEach((q,k)=>{const x=((q[0]+t*.35*(k%2?1:.6)+40)%80)-40;D.position.set(x,q[1]+Math.sin(t*.2+q[4])*.4,q[2]);D.scale.set(q[3],q[3]*.28,q[3]*.7);D.updateMatrix();im.setMatrixAt(k,D.matrix)});im.instanceMatrix.needsUpdate=true})}}
  /* 표지석과 깃발 */
  g.add(slab(1.3,2.6,.7,3,M(0x8d8a80,true),6,1.3,-67));const sg=signPlane([['백아산',86,'#2b1d12'],['하늘다리 756m',50,'#7e2414']],1.1,2,['#c9c5b8','#b2ae a2'.replace(' ','')],null);sg.position.set(6,1.5,-66.6);g.add(sg);c.col(6,-67,1.2);
  [[-7,6],[8,4]].forEach(([x,z],i)=>{g.add(cyl(.05,.06,4.4,steel,x,2.2,z,6));g.add(box(1.4,.8,.04,M(i?0x3d6fb6:0xf2d06a),x+.72,3.9,z))});
