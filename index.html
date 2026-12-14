@@ -273,6 +273,8 @@ const RIV=[];const addRiver=(name,W,ctrl)=>{const cv=new THREE.CatmullRomCurve3(
  addRiver('동복천',7,[[jw.x-5,jw.z+38,jw.y-.15],[335,110,-.3],[342,230,-1],[352,330,-1.6],[362,445,-2]])}
 const _rv={d:1e9,y:0,W:0};
 const rivD=(x,z)=>{let dm=1e18,ry=0,rW=0;for(const R of RIV){const p=R.pts;for(let i=0;i<p.length-1;i++){const a=p[i],b=p[i+1],dx=b.x-a.x,dz=b.z-a.z,u=clamp(((x-a.x)*dx+(z-a.z)*dz)/(dx*dx+dz*dz),0,1),px=x-a.x-u*dx,pz=z-a.z-u*dz,d2=px*px+pz*pz;if(d2<dm){dm=d2;ry=a.y+(b.y-a.y)*u;rW=R.W}}}_rv.d=Math.sqrt(dm);_rv.y=ry;_rv.W=rW;return _rv};
+/* 군청길: 가게 거리 끝(군청 앞)에서 군청 옆을 돌아 고인돌 가는 큰길까지 */
+{let b=null,bd=1e9;for(const q of PATHS[7]){const d=Math.hypot(q.x-8,q.z-240);if(d<bd){bd=d;b=q}}addPath([[0,110,0],[18,113,0],[29,127,0],[30,152,.2],[26,178,1],[19,204,1.2],[13,224,1.8],[b.x,b.z,b.h]])}
 /* 고인돌 유적지 보검재 고갯길: 효산리 쪽(+x)에서 고개를 넘어 대신리 쪽(-x)으로 */
 const GDL={};{const a=L.goindol,W=(x,z,h)=>{const[X,Z]=a.w(x,z);return[X,Z,a.h+h]},F=(x,z,r,h)=>{const[X,Z]=a.w(x,z);flats.push({x:X,z:Z,r,h:a.h+h})};a.xr=34;
  GDL.p=PATHS.length;addPath([W(14,-20,0),W(13,-32,0),W(11,-41,2.5),W(3,-49,6),W(-9,-53,9),W(-21,-50,8),W(-31,-43,6),W(-39,-33,4.2),W(-38,-23,1.5),W(-30,-15,0),W(-22,-8,0)]);
@@ -1543,17 +1545,28 @@ function addStop(id,name,x,z,ry,bx,bz){const g=new THREE.Group();g.add(cyl(.08,.
  g.add(box(2.2,.12,.6,M(0xb98a5a),1.9,.55,0),box(.12,.55,.5,M(0x6b4a2b),1,.27,0),box(.12,.55,.5,M(0x6b4a2b),2.8,.27,0));
  g.position.set(x,groundY(x,z),z);g.rotation.y=ry;scene.add(bake(g));col(x,z,.7);STOPS[id]={id,name,x,z,ry,bx,bz};addSpot({x:x+Math.sin(ry)*2.2,z:z+Math.cos(ry)*2.2,r:3.4,label:'화순 투어 버스 타기',fn:()=>openBus(id),color:0xffd0a0})}
 function buildBus(){bus=busModel();scene.add(bus.g);addStop('market','화순 장터',-13,47,Math.PI,-19,52);
- LM.forEach(a=>{const lz=a.id==='baegasan'?9:a.id==='unjusa'?41:a.r-7,[x,z]=a.w(-9,lz),[bx,bz]=a.w(-15,lz+1);addStop(a.id,a.name,x,z,a.rot+Math.PI,bx,bz)});parkBus('market')}
+ LM.forEach(a=>{const lz=a.id==='baegasan'?9:a.id==='unjusa'?41:a.r-7,bg=a.id==='baegasan',[x,z]=bg?a.w(15,11):a.w(-9,lz),[bx,bz]=bg?a.w(21.5,10.5):a.w(-15,lz+1);addStop(a.id,a.name,x,z,a.rot+Math.PI,bx,bz)});parkBus('market')}
 function parkBus(id){const s=STOPS[id];bus.g.position.set(s.bx,groundY(s.bx,s.bz),s.bz);bus.g.rotation.set(0,id==='market'?Math.PI/2:s.ry+Math.PI/2,0);bus.at=id}
 function openBus(here){if(pl.riding)setRide(false,true);
  openSheet(`<div class="ph"><div style="flex:1"><h2>화순 투어 버스</h2><p>${esc(STOPS[here].name)} 정류장 · 타면 창밖 구경하며 알아서 가요</p></div><button class="x" data-close aria-label="닫기">×</button></div>
  ${Object.values(STOPS).filter(s=>s.id!==here).map(s=>`<div class="prod" style="grid-template-columns:minmax(0,1fr) auto"><div><h3>${esc(s.name)}</h3><p>${s.id==='market'?'가판대와 탈것 대여소':esc(L[s.id].tag)}${st.stamps[s.id]?' · 도장 찍음':''}</p></div><button class="buy" data-bus="${s.id}">여기로 가기</button></div>`).join('')}
  <p class="small">가는 길에 아래 버튼을 누르면 바로 도착해요. 빌린 탈것도 버스에 실어 드려요.</p>`);panel.querySelectorAll('[data-bus]').forEach(b=>b.onclick=()=>{closeSheet();startTour(here,b.dataset.bus)})}
-function startTour(from,to){const legs=[];if(from!=='market')legs.push(PATHS[SPOKE[from]].slice().reverse());if(to!=='market')legs.push(PATHS[SPOKE[to]]);
+/* 버스 길 찾기: 도로망에서 가장 가까운 길을 고른다 (장터를 꼭 거치지 않음) */
+function busRoute(from,to){const HUB={market:{x:0,z:0,r:42,name:'화순 장터'}};LM.forEach(l=>HUB[l.id]={x:l.pos[0],z:l.pos[1],r:l.r+4,name:l.name});
+ const ok=PATHS.map((p,i)=>!(p.stone||i===RING||i===WALK_J||i===TWP)),N=[],id={},adj=[];const add=(k,o)=>{id[k]=N.length;N.push(o);adj.push([]);return id[k]},link=(u,v,w)=>{adj[u].push([v,w]);adj[v].push([u,w])};
+ PATHS.forEach((p,i)=>{if(!ok[i])return;p.forEach((q,k)=>{add(i+'_'+k,{i,k,x:q.x,z:q.z});if(k)link(id[i+'_'+k],id[i+'_'+(k-1)],Math.hypot(q.x-p[k-1].x,q.z-p[k-1].z))})});
+ Object.keys(HUB).forEach(h=>add('H'+h,{hub:h,x:HUB[h].x,z:HUB[h].z}));
+ PATHS.forEach((p,i)=>{if(!ok[i])return;[0,p.length-1].forEach(k=>{const q=p[k],u=id[i+'_'+k];let hub=0;for(const h in HUB){const d=Math.hypot(q.x-HUB[h].x,q.z-HUB[h].z);if(d<HUB[h].r){link(u,id['H'+h],d+25);hub=1}}
+   if(hub)return;PATHS.forEach((r,j)=>{if(j===i||!ok[j])return;let b=-1,bd=9;r.forEach((t,m)=>{const d=Math.hypot(t.x-q.x,t.z-q.z);if(d<bd){bd=d;b=id[j+'_'+m]}});if(b>=0)link(u,b,bd)})})});
+ const S=id['H'+from],G=id['H'+to],D=N.map(()=>1e18),PV=N.map(()=>-1),done=N.map(()=>0);D[S]=0;for(;;){let u=-1,m=1e18;for(let k=0;k<N.length;k++)if(!done[k]&&D[k]<m){m=D[k];u=k}if(u<0||u===G)break;done[u]=1;for(const[v,w]of adj[u])if(D[u]+w<D[v]){D[v]=D[u]+w;PV[v]=u}}
+ if(D[G]>1e17)return null;const seq=[];for(let u=G;u>=0;u=PV[u])seq.unshift(N[u]);
+ const legs=[];let cur=null,via='';for(const n of seq){if(n.hub!=null){if(n.hub!==from&&n.hub!==to)via=HUB[n.hub].name;cur=null;continue}if(!cur||cur.i!==n.i){cur=[];cur.i=n.i;cur.via=via;via='';legs.push(cur)}cur.push(PATHS[n.i][n.k])}
+ return legs.filter(l=>l.length>1)}
+function startTour(from,to){let legs=busRoute(from,to);if(!legs||!legs.length){legs=[];if(from!=='market')legs.push(PATHS[SPOKE[from]].slice().reverse());if(to!=='market')legs.push(PATHS[SPOKE[to]])}
  const f=$('#fade');f.classList.add('on');bell();setTimeout(()=>{tour={legs,li:0,s:0,to,v:0};me.root.visible=false;if(st.bike)bike.g.visible=false;$('#joy').hidden=true;$('#ride').hidden=true;near={label:'바로 도착하기',fn:endTour};const b=$('#act');b.hidden=false;b.textContent=near.label;
   area='tour';$('#where').textContent='투어 버스 · '+STOPS[to].name+' 가는 길';tourStep(0);camYaw=bus.g.rotation.y;updateCam(1,true);f.classList.remove('on')},300)}
 function tourStep(dt){const t=tour,leg=t.legs[t.li],d0=Math.hypot(leg[1].x-leg[0].x,leg[1].z-leg[0].z),len=d0*(leg.length-1);t.v=lerp(t.v,t.s>len-30?10:31,Math.min(1,dt*1.2));t.s+=t.v*dt;
- if(t.s>=len){if(t.li<t.legs.length-1){t.li++;t.s=0;t.cut=1;toast('화순 장터를 지나가요');return tourStep(0)}return endTour()}
+ if(t.s>=len){if(t.li<t.legs.length-1){t.li++;t.s=0;const nl=t.legs[t.li],pv=leg[leg.length-1];if(Math.hypot(nl[0].x-pv.x,nl[0].z-pv.z)>12)t.cut=1;if(nl.via)toast(nl.via+'를 지나가요');return tourStep(0)}return endTour()}
  const f=t.s/d0,i=Math.min(leg.length-2,Math.floor(f)),u=f-i,a=leg[i],b=leg[i+1],x=lerp(a.x,b.x,u),z=lerp(a.z,b.z,u),c=leg[Math.min(leg.length-1,i+3)],hd=Math.atan2(c.x-a.x,c.z-a.z);
  let dh=hd-bus.g.rotation.y;dh=Math.atan2(Math.sin(dh),Math.cos(dh));const ry=t.cut||!dt?hd:bus.g.rotation.y+dh*Math.min(1,dt*5),y=surfY(x,z),yf=surfY(x+Math.sin(ry)*3,z+Math.cos(ry)*3),yb=surfY(x-Math.sin(ry)*3,z-Math.cos(ry)*3);
  bus.g.position.set(x,Math.max(y,(yf+yb)/2)+.05,z);bus.g.rotation.set(-Math.atan2(yf-yb,6),ry,0);bus.wheels.forEach(w=>w.rotation.x+=t.v*dt/.52);pl.x=x;pl.z=z;pl.y=y;pl.head=ry;
@@ -1713,7 +1726,7 @@ fontOK.then(()=>{
  window.__ok=true;requestAnimationFrame(t=>{last=t;frame(t);$('#loading').classList.add('off')});
  $('#introGo').onclick=()=>{started=true;$('#intro').classList.add('off');['#hud','#joy','#side','#tip'].forEach(s=>$(s).hidden=false);camYaw=Math.PI;updateCam(1,true);sfx(523,.3,'triangle',.14);setTimeout(()=>$('#tip').style.opacity=0,7000);
   if(!st.seen){st.seen=true;save();setTimeout(()=>toast('문 옆 대여소에서 탈것을 골라 보세요',3200),1200)}};
- window.__dbg={liveWx,colliders,GOAT,SU,HALL,openInfo,get sun(){return sun},get hemi(){return hemi},scene,WX,setWx,CB,cableGo,LNCH,LAND,LM,PG,pgStart,pgSpot,openBoat,BOAT,RES,openResort,BJ,bungee,me,FS,fishStart,fishPress,fishEnd,fishSpot,SAYS,get ANIM(){return ANIM},brY,surfY,towerGo,TW,wave,sitToggle,sit,SIT,get benches(){return window.__dbg_b},PATHS,blocked,groundY,startSled,SLED,SL,slXZ,MOBILE,BRG,RIV,PADDY,gh,pathD,rivD,openWish,env,openTree,enterShop,leaveShop,openItem,openBag,IN,COUNTY,startTour,openBus,get tour(){return tour},pickVeh,pl,goTo,setRide,rentBike,L,openStall,openLandmark,openBook,openMap,renderer,st,setT:i=>{todI=i},cam:(y,p)=>{camYaw=y;if(p!=null)camPitch=p;dragT=99}};
+ window.__dbg={busRoute,liveWx,colliders,GOAT,SU,HALL,openInfo,get sun(){return sun},get hemi(){return hemi},scene,WX,setWx,CB,cableGo,LNCH,LAND,LM,PG,pgStart,pgSpot,openBoat,BOAT,RES,openResort,BJ,bungee,me,FS,fishStart,fishPress,fishEnd,fishSpot,SAYS,get ANIM(){return ANIM},brY,surfY,towerGo,TW,wave,sitToggle,sit,SIT,get benches(){return window.__dbg_b},PATHS,blocked,groundY,startSled,SLED,SL,slXZ,MOBILE,BRG,RIV,PADDY,gh,pathD,rivD,openWish,env,openTree,enterShop,leaveShop,openItem,openBag,IN,COUNTY,startTour,openBus,get tour(){return tour},pickVeh,pl,goTo,setRide,rentBike,L,openStall,openLandmark,openBook,openMap,renderer,st,setT:i=>{todI=i},cam:(y,p)=>{camYaw=y;if(p!=null)camPitch=p;dragT=99}};
 }).catch(e=>{console.error(e);$('#loading').textContent='마을을 짓다가 문제가 생겼어요. 새로고침해 주세요'});
 </script>
 </body>
