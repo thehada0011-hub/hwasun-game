@@ -1543,7 +1543,7 @@ function addStop(id,name,x,z,ry,bx,bz){const g=new THREE.Group();g.add(cyl(.08,.
  g.add(box(2.2,.12,.6,M(0xb98a5a),1.9,.55,0),box(.12,.55,.5,M(0x6b4a2b),1,.27,0),box(.12,.55,.5,M(0x6b4a2b),2.8,.27,0));
  g.position.set(x,groundY(x,z),z);g.rotation.y=ry;scene.add(bake(g));col(x,z,.7);STOPS[id]={id,name,x,z,ry,bx,bz};addSpot({x:x+Math.sin(ry)*2.2,z:z+Math.cos(ry)*2.2,r:3.4,label:'화순 투어 버스 타기',fn:()=>openBus(id),color:0xffd0a0})}
 function buildBus(){bus=busModel();scene.add(bus.g);addStop('market','화순 장터',-13,47,Math.PI,-19,52);
- LM.forEach(a=>{const lz=a.id==='baegasan'?9:a.r-7,[x,z]=a.w(-9,lz),[bx,bz]=a.w(-15,lz+1);addStop(a.id,a.name,x,z,a.rot+Math.PI,bx,bz)});parkBus('market')}
+ LM.forEach(a=>{const lz=a.id==='baegasan'?9:a.id==='unjusa'?41:a.r-7,[x,z]=a.w(-9,lz),[bx,bz]=a.w(-15,lz+1);addStop(a.id,a.name,x,z,a.rot+Math.PI,bx,bz)});parkBus('market')}
 function parkBus(id){const s=STOPS[id];bus.g.position.set(s.bx,groundY(s.bx,s.bz),s.bz);bus.g.rotation.set(0,id==='market'?Math.PI/2:s.ry+Math.PI/2,0);bus.at=id}
 function openBus(here){if(pl.riding)setRide(false,true);
  openSheet(`<div class="ph"><div style="flex:1"><h2>화순 투어 버스</h2><p>${esc(STOPS[here].name)} 정류장 · 타면 창밖 구경하며 알아서 가요</p></div><button class="x" data-close aria-label="닫기">×</button></div>
